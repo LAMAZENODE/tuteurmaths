@@ -3399,111 +3399,98 @@ Le corrigé enseignant sera généré séparément
 par une autre fonction de l'application.
 """
 
-
-                           
-
-
                             with st.spinner(
-                                "🔬 Deuxième vérification indépendante..."
-                            ):
-                                deuxieme_controle = _appeler_gemini(
-                                    prompt_deuxieme_verification,
-                                    contenu="Effectue un contrôle indépendant complet et retourne le résultat final."
-                                )
+                                 "🔬 Deuxième vérification indépendante..."
+                             ):
+                                    deuxieme_controle = _appeler_gemini(
+                                        prompt_deuxieme_verification,
+                                        contenu="Effectue un contrôle indépendant complet et retourne le résultat final."
+                                )                       
+                                                   
+                            
+
 
                             if deuxieme_controle and deuxieme_controle.strip():
 
-                                texte_final = deuxieme_controle.strip()
+                                 texte_final = deuxieme_controle.strip()
 
-                                if texte_final.startswith("SUJET CONFORME"):
+                                
+                                 if texte_final.startswith("SUJET CONFORME"):
 
-                                    sujet_accepte = texte_final.replace(
-                                        "SUJET CONFORME", "", 1
-                                    ).strip()
-                           
-                            
+                                     sujet_accepte = texte_final.replace(
+                                         "SUJET CONFORME", "", 1
+                                     ).strip()
 
-        if sujet_accepte:
+                                     if sujet_accepte:
 
-            # 1. Vérification de la notation mathématique
-            notation_ok, erreurs_notation = verifier_notation_maths(
-                sujet_accepte
-            )
+                                         # 1. Vérification de la notation mathématique
+                                         notation_ok, erreurs_notation = verifier_notation_maths(
+                                             sujet_accepte
+                                         )
 
-            if notation_ok:
+                                         if notation_ok:
 
-                # 2. Vérification des dérivées avec SymPy
-                derives_ok, erreurs_derives = verifier_derives_sujet_sympy(
-                    sujet_accepte
-                )
+                                             # 2. Vérification des dérivées avec SymPy
+                                             derives_ok, erreurs_derives = verifier_derives_sujet_sympy(
+                                                 sujet_accepte
+                                             )
 
-                if derives_ok:
+                                             if derives_ok:
 
-                    st.session_state.sujet_genere = sujet_accepte
-                    st.session_state.correction_sujet = ""
+                                                 st.session_state.sujet_genere = sujet_accepte
+                                                 st.session_state.correction_sujet = ""
 
-                    st.success(
-                        "✅ Sujet contrôlé : notation des formules "
-                        "et dérivées vérifiées."
-                    )
+                                                 st.success(
+                                                     "✅ Sujet contrôlé : notation des formules "
+                                                     "et dérivées vérifiées."
+                                                 )
 
-                else:
+                                             else:
 
-                    st.session_state.sujet_genere = ""
-                    st.session_state.correction_sujet = ""
+                                                 st.session_state.sujet_genere = ""
+                                                 st.session_state.correction_sujet = ""
 
-                    st.error(
-                        "❌ Sujet refusé : une ou plusieurs dérivées "
-                        "sont incorrectes ou impossibles à vérifier."
-                    )
+                                                 st.error(
+                                                     "❌ Sujet refusé : une ou plusieurs dérivées "
+                                                     "sont incorrectes ou impossibles à vérifier."
+                                                 )
 
-                    for erreur in erreurs_derives:
-                        st.warning(erreur)
+                                                 for erreur in erreurs_derives:
+                                                     st.warning(erreur)
 
-            else:
+                                         else:
 
-                st.session_state.sujet_genere = ""
-                st.session_state.correction_sujet = ""
+                                             st.session_state.sujet_genere = ""
+                                             st.session_state.correction_sujet = ""
 
-                st.error(
-                    "❌ Sujet refusé : problème détecté dans les formules."
-                )
+                                             st.error(
+                                                 "❌ Sujet refusé : problème détecté dans les formules."
+                                             )
 
-                for erreur in erreurs_notation:
-                    st.warning(erreur)
+                                             for erreur in erreurs_notation:
+                                                 st.warning(erreur)
 
-        else:
+                                 elif texte_final.startswith("SUJET NON VALIDÉ"):
 
-            st.session_state.sujet_genere = ""
-            st.session_state.correction_sujet = ""
+                                     st.session_state.sujet_genere = ""
+                                     st.session_state.correction_sujet = ""
 
-            st.error("⚠️ Aucun sujet retourné.")
+                                     st.error("❌ Sujet non validé.")
+                                     st.warning(texte_final)
 
-    elif texte_final.startswith("SUJET NON VALIDÉ"):
+                                 else:
 
-        st.session_state.sujet_genere = ""
-        st.session_state.correction_sujet = ""
+                                     st.session_state.sujet_genere = ""
+                                     st.session_state.correction_sujet = ""
 
-        st.error("❌ Sujet non validé.")
-        st.warning(texte_final)
+                                     st.error("⚠️ Format de réponse incorrect.")
+                                     st.warning(texte_final)
 
-    else:
+                            else:
+                                st.session_state.sujet_genere = ""
+                                st.session_state.correction_sujet = ""
 
-        st.session_state.sujet_genere = ""
-        st.session_state.correction_sujet = ""
-
-        st.error("⚠️ Format de réponse incorrect.")
-        st.warning(texte_final)
-
-else:
-
-    st.session_state.sujet_genere = ""
-    st.session_state.correction_sujet = ""
-
-    st.error("❌ La deuxième vérification a échoué.")
-
-
-                            
+                                st.error("❌ La deuxième vérification a échoué.")
 
                         else:
                             st.error(
@@ -3514,12 +3501,10 @@ else:
                         st.error("La génération du sujet a échoué.")
 
                 except Exception as e:
-                  st.error(f"Erreur de génération : {e}")
-
-                         
-                           
+                    st.error(f"Erreur de génération : {e}")                 
+                        
+                    
                             
-
     # ------------------------------------------------
     # AFFICHAGE ET TÉLÉCHARGEMENT DU SUJET
     # ------------------------------------------------
@@ -3891,4 +3876,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
