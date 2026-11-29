@@ -3257,6 +3257,7 @@ Vérifie obligatoirement :
 
 Toutes les expressions mathématiques doivent être encadrées par $...$.
 
+
 Exemples :
 
 g(t) = 10e^{-0,2t}
