@@ -2352,16 +2352,20 @@ def verifier_notation_maths(texte):
     # 4. DÉTECTER LES FORMULES NON ENCADRÉES
     # ------------------------------------------------
 
-    motifs_formules = [
+    
+        motifs_formules = [
 
-        # Fonctions mathématiques
+        # Fonctions mathématiques écrites sans LaTeX
         r"\b(?:ln|log|exp|sqrt)\s*\(",
 
-        # Fonctions suivies d'une égalité
-        r"\b[A-Za-z]\w*\s*\([^()\n]*\)\s*=",
+        # Définition d'une fonction
+        r"\b[fgh]\s*\(\s*x\s*\)\s*=",
 
-        # Dérivées écrites hors LaTeX
-        r"\b[A-Za-z]\s*['′]\s*\(\s*x\s*\)\s*=",
+        # Dérivées
+        r"\b[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
+
+        # Calculs commençant par un nombre
+        r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
         # Expressions algébriques
         r"(?<!\w)[A-Za-z](?:_\w+)?\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
