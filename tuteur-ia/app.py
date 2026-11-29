@@ -3496,7 +3496,7 @@ par une autre fonction de l'application.
                     else:
                          st.error(
                             "❌ La première vérification du sujet a échoué."
-                     )
+                      )
                  else:
                      st.error("La génération du sujet a échoué.")
 
