@@ -2383,17 +2383,23 @@ def verifier_notation_maths(texte):
         # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
     ] 
-    for motif_formule in motifs_formules:
+   for motif_formule in motifs_formules:
 
-        if re.search(motif_formule, texte_hors_latex):
+    correspondance = re.search(
+        motif_formule,
+        texte_hors_latex
+    )
 
-            erreurs.append(
-                "Expression mathématique détectée hors "
-                "des délimiteurs LaTeX. Toutes les formules "
-                "doivent être encadrées par $...$."
-            )
+    if correspondance:
 
-            break
+        erreurs.append(
+            "Expression mathématique détectée hors "
+            "des délimiteurs LaTeX : "
+            f"{correspondance.group(0)!r}"
+        )
+
+        break
+    
 
     # ------------------------------------------------
     # 5. VALIDATION FINALE
