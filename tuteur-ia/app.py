@@ -3040,7 +3040,18 @@ Exemples :
 - $\\lim_{{x\\to +\\infty}}$
 Toute définition de fonction doit être entièrement
 encadrée par $...$.
+IMPORTANT : CONTRÔLE AVANT DE RÉPONDRE
 
+Avant de produire le sujet, vérifie chaque ligne.
+Si tu écris une expression comme f(x) =, f'(x) =,
+g(t) = ou une équation, place toute l'expression
+mathématique dans les mêmes délimiteurs $...$.
+
+Exemple :
+Incorrect : La fonction f(x) = $x^2+1$.
+Correct : La fonction $f(x)=x^2+1$.
+
+Ne commence jamais une formule en dehors de $...$.
 Écris par exemple :
 On considère la fonction $f(x)=x^2+3x-1$.
 
