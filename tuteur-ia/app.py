@@ -2383,7 +2383,7 @@ def verifier_notation_maths(texte):
         # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
     ] 
-   for motif_formule in motifs_formules:
+for motif_formule in motifs_formules:
 
     correspondance = re.search(
         motif_formule,
