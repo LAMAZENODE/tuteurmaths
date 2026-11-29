@@ -2222,9 +2222,6 @@ def verifier_sympy_disponible():
 
 
 
-
-
-
 def verifier_notation_maths(texte):
     """
     Contrôle strict de la notation mathématique.
@@ -2246,14 +2243,14 @@ def verifier_notation_maths(texte):
     # 1. REFUSER LES AUTRES DÉLIMITEURS LATEX
     # ------------------------------------------------
 
-    if re.search(r"(?<!\\)\$\$|\\[\[\]()]", texte):
+    if re.search(r"(?<!\\)\$\$|\\(?:\[|\]|\(|\))", texte):
         erreurs.append(
             "Délimiteur interdit : seules les formules "
             "encadrées par $...$ sont autorisées."
         )
 
     # ------------------------------------------------
-    # 2. IDENTIFIER LES FORMULES ENCADRÉES PAR $...$
+    # 2. IDENTIFIER LES FORMULES $...$
     # ------------------------------------------------
 
     segments_math = []
@@ -2265,7 +2262,6 @@ def verifier_notation_maths(texte):
         if caractere != "$":
             continue
 
-        # Ignorer les dollars échappés
         nb_antislash = 0
         j = i - 1
 
@@ -2276,9 +2272,9 @@ def verifier_notation_maths(texte):
         if nb_antislash % 2 == 1:
             continue
 
-        # Refuser les doubles dollars
-        if (i > 0 and texte[i - 1] == "$") or (
-            i + 1 < len(texte) and texte[i + 1] == "$"
+        if (
+            (i > 0 and texte[i - 1] == "$")
+            or (i + 1 < len(texte) and texte[i + 1] == "$")
         ):
             continue
 
@@ -2295,13 +2291,25 @@ def verifier_notation_maths(texte):
             # Vérification des accolades
             niveau = 0
 
-            for caractere_formule in formule:
+            for k, caractere_formule in enumerate(formule):
 
-                if caractere_formule == "{":
-                    niveau += 1
+                if caractere_formule in "{}":
 
-                elif caractere_formule == "}":
-                    niveau -= 1
+                    nb_slash = 0
+                    j = k - 1
+
+                    while j >= 0 and formule[j] == "\\":
+                        nb_slash += 1
+                        j -= 1
+
+                    if nb_slash % 2 == 1:
+                        continue
+
+                    if caractere_formule == "{":
+                        niveau += 1
+
+                    else:
+                        niveau -= 1
 
                     if niveau < 0:
                         break
@@ -2346,14 +2354,17 @@ def verifier_notation_maths(texte):
 
     motifs_formules = [
 
-        # Fonctions logarithmiques et autres fonctions
+        # Fonctions mathématiques
         r"\b(?:ln|log|exp|sqrt)\s*\(",
 
-        # Fonction suivie d'une égalité
+        # Fonctions suivies d'une égalité
         r"\b[A-Za-z]\w*\s*\([^()\n]*\)\s*=",
 
-        # Expressions algébriques comme x - 1 ou x + 2
-        r"\b[A-Za-z]\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
+        # Dérivées écrites hors LaTeX
+        r"\b[A-Za-z]\s*['′]\s*\(\s*x\s*\)\s*=",
+
+        # Expressions algébriques
+        r"(?<!\w)[A-Za-z](?:_\w+)?\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
 
         # Exposants Unicode
         r"\b[A-Za-z]\w*\s*[²³⁴⁵⁶⁷⁸⁹]",
@@ -2364,7 +2375,7 @@ def verifier_notation_maths(texte):
         # Symboles mathématiques
         r"[≤≥≠∈∉∞]",
 
-        # Commandes LaTeX non encadrées
+        # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
     ]
 
@@ -2385,6 +2396,9 @@ def verifier_notation_maths(texte):
     # ------------------------------------------------
 
     return len(erreurs) == 0, erreurs
+
+
+
 
 
 
