@@ -3457,7 +3457,7 @@ par une autre fonction de l'application.
                                               for erreur in erreurs_derives:
                                                   st.warning(erreur)
 
-                                    else:
+                                  else:
 
                                       st.session_state.sujet_genere = ""
                                       st.session_state.correction_sujet = ""
