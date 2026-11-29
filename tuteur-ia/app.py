@@ -3414,7 +3414,7 @@ par une autre fonction de l'application.
 
                                  texte_final = deuxieme_controle.strip()
 
-                            if texte_final.startswith("SUJET CONFORME"):
+                                 if texte_final.startswith("SUJET CONFORME"):
 
                                sujet_accepte = texte_final.replace(
                                  "SUJET CONFORME", "", 1
@@ -3492,19 +3492,17 @@ par une autre fonction de l'application.
 
                             st.error("❌ La deuxième vérification a échoué.")
 
+                        else:
+                            st.error(
+                                "❌ La première vérification du sujet a échoué."
+                            )
 
                     else:
-                         st.error(
-                            "❌ La première vérification du sujet a échoué."
-                      )
-               
-                  else:
-                      st.error("La génération du sujet a échoué.")               
-                       
-                    
+                        st.error("La génération du sujet a échoué.")
+
                 except Exception as e:
-                    st.error(f"Erreur de génération : {e}")             
-                          
+                    st.error(f"Erreur de génération : {e}")
+                    
                             
     # ------------------------------------------------
     # AFFICHAGE ET TÉLÉCHARGEMENT DU SUJET
