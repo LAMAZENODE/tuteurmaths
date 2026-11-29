@@ -3221,76 +3221,93 @@ Vérifie :
 10. L'absence d'ambiguïté.
 
 ==================================================
+
 MISSION 5 : DÉTECTION ET CORRECTION DES ERREURS
 ==================================================
 
-Pour chaque anomalie détectée :
+Analyse intégralement le sujet.
 
-1. Indique précisément l'exercice et la question.
-2. Cite uniquement le passage problématique.
-3. Explique la nature de l'erreur.
-4. Explique pourquoi l'énoncé pose problème.
-5. Propose une formulation corrigée.
-6. Vérifie que la correction ne crée pas
-   une nouvelle anomalie.
+Vérifie obligatoirement :
 
-IMPORTANT :
+1. LES ERREURS MATHÉMATIQUES
+- Formules incorrectes.
+- Dérivées incorrectes.
+- Limites incorrectes.
+- Calculs erronés dans les données.
+- Propriétés mathématiques fausses.
+- Questions impossibles ou ambiguës.
+- Incohérences entre les hypothèses et les questions.
 
-Tu peux donner une formule corrigée dans l'énoncé
-lorsque cela est nécessaire.
+2. LES ERREURS PÉDAGOGIQUES
+- Questions mal formulées.
+- Consignes ambiguës.
+- Données manquantes.
+- Niveau scolaire inadapté.
+- Difficulté incohérente avec le chapitre.
 
-En revanche, tu ne dois jamais donner :
-- La réponse à une question.
-- Le résultat d'un calcul demandé.
-- Une démonstration complète.
-- Les étapes de résolution.
-- Un tableau de variations rempli.
-- Un tableau de signes rempli.
-- Les valeurs des solutions recherchées.
-- La correction intégrale d'un exercice.
-CORRECTION OBLIGATOIRE DE LA NOTATION :
+3. LES ERREURS DE FRANÇAIS
+- Orthographe.
+- Grammaire.
+- Conjugaison.
+- Accords.
+- Ponctuation.
+- Formulations incorrectes.
 
-Toutes les expressions mathématiques doivent être
-encadrées par $...$.
+4. LA NOTATION MATHÉMATIQUE
 
-Cela concerne notamment :
-- Les définitions de fonctions.
-- Les dérivées.
-- Les limites.
-- Les ensembles de nombres.
-- Les fractions.
-- Les puissances.
-- Les équations et inéquations.
-- Les intervalles.
-- Les expressions algébriques.
+Toutes les expressions mathématiques doivent être encadrées par $...$.
 
 Exemples :
-f(x) = (2x - 3)e^x
-doit devenir :
-$f(x)=(2x-3)e^x$
 
 g(t) = 10e^{-0,2t}
 doit devenir :
 $g(t)=10e^{-0,2t}$
 
-Ne laisse aucune expression mathématique
-en notation ordinaire hors des délimiteurs $...$.
+f(x) = (2x - 3)e^x
+doit devenir :
+$f(x)=(2x-3)e^x$
+
+Conserve les virgules décimales françaises.
+Ne modifie jamais le sens des formules.
+Ne laisse aucune formule mathématique hors des délimiteurs $...$.
+
+POUR CHAQUE ERREUR :
+
+1. Indique l'exercice et la question.
+2. Cite uniquement le passage problématique.
+3. Explique la nature de l'erreur.
+4. Explique pourquoi il pose problème.
+5. Propose une correction.
+6. Vérifie que la correction ne crée pas une nouvelle erreur.
+
+INTERDICTION ABSOLUE :
+
+Ne donne jamais :
+- La réponse aux questions.
+- Le résultat des calculs demandés.
+- Les étapes de résolution.
+- Une démonstration complète.
+- Les solutions recherchées.
+- Un tableau de variations rempli.
+- Un tableau de signes rempli.
+- La correction intégrale des exercices.
 
 ==================================================
 MISSION 6 : VÉRIFICATION DU BARÈME
 ==================================================
 
-Vérifie que :
+Vérifie :
 
-- Le total des points correspond au barème annoncé.
+- Le total des points.
+- La somme des points de chaque exercice.
+- La répartition des points par question.
+- La cohérence entre le travail demandé et les points attribués.
+- La cohérence entre la durée et le travail demandé.
 
+Effectue réellement les additions nécessaires.
 
-- Chaque question possède une attribution cohérente.
-- Les points sont proportionnés au travail demandé.
-- Aucune question importante n'est sous-évaluée.
-- La durée est compatible avec le barème.
-
-Ne modifie pas le barème sans expliquer pourquoi.
+Signale toute incohérence.
+Ne modifie jamais le barème sans expliquer pourquoi.
 
 ==================================================
 MISSION 7 : CONTRÔLE FINAL
@@ -3298,12 +3315,20 @@ MISSION 7 : CONTRÔLE FINAL
 
 Effectue une dernière vérification complète.
 
-Ne déclare jamais un sujet conforme si une erreur
-mathématique importante subsiste.
+Vérifie :
+- Le niveau scolaire.
+- Le chapitre.
+- Les mathématiques.
+- La pédagogie.
+- L'orthographe.
+- La notation mathématique.
+- Le barème.
+- Les figures.
+- La cohérence générale du sujet.
 
-Si une anomalie est détectée, elle doit être signalée.
+Ne déclare jamais un sujet conforme si une erreur importante subsiste.
 
-Si tu n'es pas certain, indique-le clairement.
+Si une vérification est impossible, indique-le clairement.
 
 N'invente jamais une validation.
 
@@ -3311,7 +3336,7 @@ N'invente jamais une validation.
 FORMAT DE RÉPONSE OBLIGATOIRE
 ==================================================
 
-Commence par UN SEUL des trois statuts :
+Commence par UN SEUL statut :
 
 SUJET CONFORME
 SUJET À CORRIGER
@@ -3322,24 +3347,16 @@ Puis présente :
 1. BILAN GÉNÉRAL
 2. ERREURS MATHÉMATIQUES DÉTECTÉES
 3. ERREURS PÉDAGOGIQUES DÉTECTÉES
-4. CORRECTIONS PROPOSÉES
-5. VÉRIFICATION DU BARÈME
-6. CONCLUSION FINALE
+4. ERREURS D'ORTHOGRAPHE ET DE NOTATION
+5. CORRECTIONS PROPOSÉES
+6. VÉRIFICATION DU BARÈME
+7. CONCLUSION FINALE
 
-Pour chaque anomalie, sois précis et concis.
-
-Si aucune erreur n'est détectée, indique-le clairement.
-
-RÈGLE ABSOLUE :
-
-TON RAPPORT EST DESTINÉ À L'ENSEIGNANT
-POUR CONTRÔLER LA QUALITÉ DU SUJET.
-
-IL NE DOIT JAMAIS DEVENIR UN CORRIGÉ
-DESTINÉ AUX ÉLÈVES.
+Le rapport est destiné à l'enseignant.
 
 NE DONNE AUCUNE SOLUTION AUX EXERCICES.
-NE RÉSOUS AUCUNE QUESTION DANS TA RÉPONSE.
+NE RÉSOUS AUCUNE QUESTION.
+NE TRANSFORME JAMAIS CE RAPPORT EN CORRIGÉ POUR LES ÉLÈVES.
 """
    
 
