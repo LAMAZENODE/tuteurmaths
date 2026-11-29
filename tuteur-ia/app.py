@@ -2222,13 +2222,15 @@ def verifier_sympy_disponible():
 
 
 
+
+
 def verifier_notation_maths(texte):
     """
     Contrôle strict de la notation mathématique.
 
-    1. Vérifie les délimiteurs $...$.
-    2. Refuse les délimiteurs alternatifs.
-    3. Vérifie les accolades.
+    1. Refuse les délimiteurs alternatifs.
+    2. Vérifie les paires de $.
+    3. Vérifie les accolades dans les formules.
     4. Détecte les expressions mathématiques hors LaTeX.
     """
 
@@ -2239,9 +2241,7 @@ def verifier_notation_maths(texte):
     if not texte or not texte.strip():
         return False, ["Le sujet est vide."]
 
-    # ------------------------------------------------
-    # 1. REFUSER LES AUTRES DÉLIMITEURS LATEX
-    # ------------------------------------------------
+    # 1. Refuser les délimiteurs alternatifs
 
     if re.search(r"(?<!\\)\$\$|\\(?:\[|\]|\(|\))", texte):
         erreurs.append(
@@ -2249,18 +2249,21 @@ def verifier_notation_maths(texte):
             "encadrées par $...$ sont autorisées."
         )
 
-    # ------------------------------------------------
-    # 2. IDENTIFIER LES FORMULES $...$
-    # ------------------------------------------------
+    # 2. Identifier les formules LaTeX
 
     segments_math = []
+    texte_hors_latex = []
+
     ouverture = None
     debut = None
+    position = 0
 
     for i, caractere in enumerate(texte):
 
         if caractere != "$":
             continue
+
+        # Ignorer les dollars échappés
 
         nb_antislash = 0
         j = i - 1
@@ -2272,6 +2275,8 @@ def verifier_notation_maths(texte):
         if nb_antislash % 2 == 1:
             continue
 
+        # Ignorer les doubles dollars
+
         if (
             (i > 0 and texte[i - 1] == "$")
             or (i + 1 < len(texte) and texte[i + 1] == "$")
@@ -2279,40 +2284,50 @@ def verifier_notation_maths(texte):
             continue
 
         if ouverture is None:
+
+            texte_hors_latex.append(
+                texte[position:i]
+            )
+
             ouverture = True
             debut = i
 
         else:
+
             formule = texte[debut + 1:i].strip()
 
             if not formule:
-                erreurs.append("Une formule LaTeX est vide.")
+                erreurs.append(
+                    "Une formule LaTeX est vide."
+                )
 
             # Vérification des accolades
+
             niveau = 0
 
             for k, caractere_formule in enumerate(formule):
 
-                if caractere_formule in "{}":
+                if caractere_formule not in "{}":
+                    continue
 
-                    nb_slash = 0
-                    j = k - 1
+                nb_slash = 0
+                j = k - 1
 
-                    while j >= 0 and formule[j] == "\\":
-                        nb_slash += 1
-                        j -= 1
+                while j >= 0 and formule[j] == "\\":
+                    nb_slash += 1
+                    j -= 1
 
-                    if nb_slash % 2 == 1:
-                        continue
+                if nb_slash % 2 == 1:
+                    continue
 
-                    if caractere_formule == "{":
-                        niveau += 1
+                if caractere_formule == "{":
+                    niveau += 1
 
-                    else:
-                        niveau -= 1
+                else:
+                    niveau -= 1
 
-                    if niveau < 0:
-                        break
+                if niveau < 0:
+                    break
 
             if niveau != 0:
                 erreurs.append(
@@ -2321,58 +2336,47 @@ def verifier_notation_maths(texte):
 
             segments_math.append((debut, i + 1))
 
+            position = i + 1
             ouverture = None
             debut = None
 
+    # Détecter un dollar non fermé
+
     if ouverture is not None:
+
         erreurs.append(
             "Une formule contient un délimiteur $ non fermé."
         )
 
-    # ------------------------------------------------
-    # 3. EXTRAIRE LE TEXTE HORS LATEX
-    # ------------------------------------------------
-
-    texte_hors_latex = []
-    position = 0
-
-    for debut_segment, fin_segment in segments_math:
+    else:
 
         texte_hors_latex.append(
-            texte[position:debut_segment]
+            texte[position:]
         )
-
-        position = fin_segment
-
-    texte_hors_latex.append(texte[position:])
 
     texte_hors_latex = " ".join(texte_hors_latex)
 
-    # ------------------------------------------------
-    # 4. DÉTECTER LES FORMULES NON ENCADRÉES
-    # ------------------------------------------------
+    # 3. Détecter les expressions mathématiques hors LaTeX
 
-    
-      
     motifs_formules = [
 
-        # Fonctions mathématiques écrites sans LaTeX
+        # Fonctions mathématiques
         r"\b(?:ln|log|exp|sqrt)\s*\(",
 
         # Définition d'une fonction
         r"\b[fgh]\s*\(\s*x\s*\)\s*=",
 
         # Dérivées
-        r"\b[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
+        r"\b[fgh](?:['′])\s*\(\s*x\s*\)\s*=",
 
-        # Calculs commençant par un nombre
+        # Calculs numériques
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
         # Expressions algébriques
         r"(?<!\w)[A-Za-z](?:_\w+)?\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
 
         # Exposants Unicode
-        r"\b[A-Za-z]\w*\s*[²³⁴⁵⁶⁷⁸⁹]",
+        r"\b[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
 
         # Ensembles numériques
         r"[ℝℕℤℚ]",
@@ -2382,26 +2386,27 @@ def verifier_notation_maths(texte):
 
         # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
-    ] 
+    ]
 
-    for motif_formule in motifs_formules:
+    for motif in motifs_formules:
 
         correspondance = re.search(
-            motif_formule,
+            motif,
             texte_hors_latex
         )
 
         if correspondance:
+
             erreurs.append(
                 "Expression mathématique détectée hors "
                 "des délimiteurs LaTeX : "
                 f"{correspondance.group(0)!r}"
             )
+
             break
 
-    # ------------------------------------------------
-    # 5. VALIDATION FINALE
-    # ------------------------------------------------
+    # 4. Validation finale
+
     return len(erreurs) == 0, erreurs
 
 
