@@ -3022,15 +3022,25 @@ en LaTeX et encadrées par $...$.
 
 
 
+
 Exemples :
 - $e^{{3x-1}}$
 - $\\exp(x)$
+- $f(x)=x^2+3x-1$
+- $f'(x)=2x+3$
 - $\\sqrt{{4x}}$
 - $\\frac{{1}}{{4}}$
 - $\\mathbb{{R}}$
 - $u_{{n+1}}$
 - $\\lim_{{x\\to +\\infty}}$
-- $f'(x)$
+Toute définition de fonction doit être entièrement
+encadrée par $...$.
+
+Écris par exemple :
+On considère la fonction $f(x)=x^2+3x-1$.
+
+N'écris jamais :
+On considère la fonction f(x) = x²+3x-1.
 
 
 Ne remplace jamais les formules par des approximations
