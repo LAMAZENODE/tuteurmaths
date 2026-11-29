@@ -3260,9 +3260,9 @@ Toutes les expressions mathématiques doivent être encadrées par $...$.
 
 Exemples :
 
-g(t) = 10e^{-0,2t}
+g(t) = 10e^{{-0,2t}}
 doit devenir :
-$g(t)=10e^{-0,2t}$
+$g(t)=10e^{{-0,2t}}$
 
 f(x) = (2x - 3)e^x
 doit devenir :
