@@ -2401,11 +2401,11 @@ for motif_formule in motifs_formules:
         break
     
 
-    # ------------------------------------------------
-    # 5. VALIDATION FINALE
-    # ------------------------------------------------
+# ------------------------------------------------
+# 5. VALIDATION FINALE
+# ------------------------------------------------
 
-    return len(erreurs) == 0, erreurs
+return len(erreurs) == 0, erreurs
 
 
 
