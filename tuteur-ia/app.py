@@ -2353,7 +2353,8 @@ def verifier_notation_maths(texte):
     # ------------------------------------------------
 
     
-        motifs_formules = [
+      
+    motifs_formules = [
 
         # Fonctions mathématiques écrites sans LaTeX
         r"\b(?:ln|log|exp|sqrt)\s*\(",
@@ -2381,8 +2382,7 @@ def verifier_notation_maths(texte):
 
         # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
-    ]
-
+    ] 
     for motif_formule in motifs_formules:
 
         if re.search(motif_formule, texte_hors_latex):
