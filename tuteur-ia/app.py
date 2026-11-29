@@ -3497,12 +3497,12 @@ par une autre fonction de l'application.
                          st.error(
                             "❌ La première vérification du sujet a échoué."
                       )
-                else:
+               
+                   else:
                     st.error("La génération du sujet a échoué.")
 
-               except Exception as e:
-                   st.error(f"Erreur de génération : {e}")
-                        
+            except Exception as e:
+                st.error(f"Erreur de génération : {e}")             
                           
                             
     # ------------------------------------------------
