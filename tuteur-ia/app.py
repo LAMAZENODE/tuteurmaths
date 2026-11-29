@@ -3248,6 +3248,33 @@ En revanche, tu ne dois jamais donner :
 - Un tableau de signes rempli.
 - Les valeurs des solutions recherchées.
 - La correction intégrale d'un exercice.
+CORRECTION OBLIGATOIRE DE LA NOTATION :
+
+Toutes les expressions mathématiques doivent être
+encadrées par $...$.
+
+Cela concerne notamment :
+- Les définitions de fonctions.
+- Les dérivées.
+- Les limites.
+- Les ensembles de nombres.
+- Les fractions.
+- Les puissances.
+- Les équations et inéquations.
+- Les intervalles.
+- Les expressions algébriques.
+
+Exemples :
+f(x) = (2x - 3)e^x
+doit devenir :
+$f(x)=(2x-3)e^x$
+
+g(t) = 10e^{-0,2t}
+doit devenir :
+$g(t)=10e^{-0,2t}$
+
+Ne laisse aucune expression mathématique
+en notation ordinaire hors des délimiteurs $...$.
 
 ==================================================
 MISSION 6 : VÉRIFICATION DU BARÈME
