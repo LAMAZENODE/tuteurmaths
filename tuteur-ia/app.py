@@ -3414,83 +3414,84 @@ par une autre fonction de l'application.
 
                                  texte_final = deuxieme_controle.strip()
 
-                                 if texte_final.startswith("SUJET CONFORME"):
-  
-                                     sujet_accepte = texte_final.replace(
-                                          "SUJET CONFORME", "", 1
-                                      ).strip()
+                                
+                                if texte_final.startswith("SUJET CONFORME"):
 
-                                     if sujet_accepte:
+                                    sujet_accepte = texte_final.replace(
+                                        "SUJET CONFORME", "", 1
+                                    ).strip()
 
-                                       # 1. Vérification de la notation mathématique
-                                       notation_ok, erreurs_notation = verifier_notation_maths(
-                                          sujet_accepte
-                                       )
- 
-                                       if notation_ok:
+                                    if sujet_accepte:
 
-                                          # 2. Vérification des dérivées avec SymPy
-                                          derives_ok, erreurs_derives = verifier_derives_sujet_sympy(
-                                        sujet_accepte
+                                        # 1. Vérification de la notation mathématique
+                                        notation_ok, erreurs_notation = verifier_notation_maths(
+                                            sujet_accepte
                                         )
 
-                                          if derives_ok:
+                                        if notation_ok:
 
-                                            st.session_state.sujet_genere = sujet_accepte
+                                            # 2. Vérification des dérivées avec SymPy
+                                            derives_ok, erreurs_derives = verifier_derives_sujet_sympy(
+                                                sujet_accepte
+                                            )
+
+                                            if derives_ok:
+
+                                                st.session_state.sujet_genere = sujet_accepte
+                                                st.session_state.correction_sujet = ""
+
+                                                st.success(
+                                                    "✅ Sujet contrôlé : notation des formules "
+                                                    "et dérivées vérifiées."
+                                                )
+
+                                            else:
+
+                                                st.session_state.sujet_genere = ""
+                                                st.session_state.correction_sujet = ""
+
+                                                st.error(
+                                                    "❌ Sujet refusé : une ou plusieurs dérivées "
+                                                    "sont incorrectes ou impossibles à vérifier."
+                                                )
+
+                                                for erreur in erreurs_derives:
+                                                    st.warning(erreur)
+
+                                        else:
+
+                                            st.session_state.sujet_genere = ""
                                             st.session_state.correction_sujet = ""
 
-                                            st.success(
-                                              "✅ Sujet contrôlé : notation des formules "
-                                              "et dérivées vérifiées."
-                                         )
+                                            st.error(
+                                                "❌ Sujet refusé : problème détecté dans les formules."
+                                            )
 
-                                          else:
+                                            for erreur in erreurs_notation:
+                                                st.warning(erreur)
 
-                                              st.session_state.sujet_genere = ""
-                                              st.session_state.correction_sujet = ""
+                                elif texte_final.startswith("SUJET NON VALIDÉ"):
 
-                                              st.error(
-                                               "❌ Sujet refusé : une ou plusieurs dérivées "
-                                               "sont incorrectes ou impossibles à vérifier."
-                                             )
+                                    st.session_state.sujet_genere = ""
+                                    st.session_state.correction_sujet = ""
 
-                                              for erreur in erreurs_derives:
-                                                  st.warning(erreur)
+                                    st.error("❌ Sujet non validé.")
+                                    st.warning(texte_final)
 
-                                  else:
+                                else:
 
-                                      st.session_state.sujet_genere = ""
-                                      st.session_state.correction_sujet = ""
+                                    st.session_state.sujet_genere = ""
+                                    st.session_state.correction_sujet = ""
 
-                                      st.error(
-                                           "❌ Sujet refusé : problème détecté dans les formules."
-                                           )
+                                    st.error("⚠️ Format de réponse incorrect.")
+                                    st.warning(texte_final)
 
-                                      for erreur in erreurs_notation:
-                                          st.warning(erreur)
-
-                            elif texte_final.startswith("SUJET NON VALIDÉ"):
+                            else:
 
                                 st.session_state.sujet_genere = ""
                                 st.session_state.correction_sujet = ""
 
-                                st.error("❌ Sujet non validé.")
-                                st.warning(texte_final)
-
-                            else:
-
-                               st.session_state.sujet_genere = ""
-                               st.session_state.correction_sujet = ""
-
-                               st.error("⚠️ Format de réponse incorrect.")
-                               st.warning(texte_final)
-
-                        else:
-
-                            st.session_state.sujet_genere = ""
-                            st.session_state.correction_sujet = ""
-
-                            st.error("❌ La deuxième vérification a échoué.")
+                                st.error("❌ La deuxième vérification a échoué.")
 
                         else:
                             st.error(
@@ -3502,6 +3503,7 @@ par une autre fonction de l'application.
 
                 except Exception as e:
                     st.error(f"Erreur de génération : {e}")
+
                     
                             
     # ------------------------------------------------
