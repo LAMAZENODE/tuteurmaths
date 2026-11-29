@@ -2807,25 +2807,51 @@ def verifier_derives_sujet_sympy(texte_sujet):
     fonctions = {}
     derivees = {}
 
+   
+    
     def convertir_expression(expression):
         expression = expression.strip()
 
-        # Conversions mathématiques simples
+        # Conversions mathématiques
         expression = expression.replace("^", "**")
         expression = expression.replace(r"\ln", "log")
-        expression = expression.replace("ln", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
+        expression = expression.replace(r"\cdot", "*")
+        expression = expression.replace(r"\times", "*")
+        expression = expression.replace(r"\left", "")
+        expression = expression.replace(r"\right", "")
+        expression = expression.replace("{", "(")
+        expression = expression.replace("}", ")")
 
-        return sp.sympify(
+        from sympy.parsing.sympy_parser import (
+            parse_expr,
+            standard_transformations,
+            implicit_multiplication_application,
+            convert_xor
+        )
+
+        transformations = standard_transformations + (
+            implicit_multiplication_application,
+            convert_xor
+        )
+
+        x = sp.Symbol("x")
+
+        return parse_expr(
             expression,
-            locals={
-                "x": sp.Symbol("x"),
+            local_dict={
+                "x": x,
+                "e": sp.E,
+                "E": sp.E,
                 "log": sp.log,
+                "ln": sp.log,
                 "sqrt": sp.sqrt,
                 "exp": sp.exp
-            }
+            },
+            transformations=transformations
         )
+
 
     for nom, expression in motif_fonction.findall(texte_sujet):
         try:
