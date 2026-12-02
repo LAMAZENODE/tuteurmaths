@@ -2372,9 +2372,11 @@ def verifier_notation_maths(texte):
         # Calculs numériques
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
-        # Expressions algébriques
-        r"(?<!\w)[A-Za-z](?:_\w+)?\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
-
+      
+       # Expressions algébriques
+       r"(?<![\w-])[A-Za-z](?:_\w+)?\s*(?:[+*/^=<>]|-(?=\s|\d|\())\s*(?:\d|[A-Za-z(])", 
+        
+        
         # Exposants Unicode
         r"\b[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
 
