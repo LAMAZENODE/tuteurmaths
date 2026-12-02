@@ -1208,8 +1208,8 @@ class FigureGeometrique(Flowable):
 
         points = donnees.get("points", {})
 
-            if not points:
-                return
+        if not points:
+            return
 
             # Mise à l'échelle des coordonnées
             xs = [p[0] for p in points.values()]
