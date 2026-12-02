@@ -1136,52 +1136,59 @@ def afficher_erreur_ia(api_error):
 
 
 
-def generer_pdf_sujet(texte_sujet):
-    from xml.sax.saxutils import escape
 
-
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import cm
-    from reportlab.lib.styles import (
-        getSampleStyleSheet,
-        ParagraphStyle
-    )
-    from reportlab.platypus import (
-       SimpleDocTemplate,
-       Paragraph,
-       Spacer,
-       HRFlowable,
-       KeepTogether,
-       Flowable,
-      Image
-   )
-    
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.ttfonts import TTFont
-        # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
-
-    import re
 
     def convertir_latex_pdf(texte):
 
-        texte = texte.replace(r"\sqrt{", "√(")
-        texte = texte.replace(r"\times", "×")
-        texte = texte.replace(r"\cdot", "·")
-        texte = texte.replace(r"\infty", "∞")
-        texte = texte.replace(r"\neq", "≠")
-        texte = texte.replace(r"\leq", "≤")
-        texte = texte.replace(r"\geq", "≥")
-        texte = texte.replace(r"\pi", "π")
+        import re
 
+        # Commandes mathématiques
+        remplacements = {
+            r"\infty": "∞",
+            r"\neq": "≠",
+            r"\leqslant": "≤",
+            r"\geqslant": "≥",
+            r"\leq": "≤",
+            r"\geq": "≥",
+            r"\times": "×",
+            r"\cdot": "·",
+            r"\pi": "π",
+            r"\ln": "ln",
+            r"\log": "log",
+            r"\exp": "exp",
+            r"\mathcal{T}": "T",
+            r"\mathcal{C}": "C",
+            r"\mathbb{R}": "ℝ",
+        }
+
+        for commande, symbole in remplacements.items():
+            texte = texte.replace(commande, symbole)
+
+        # Racines carrées
+        texte = re.sub(
+            r"\\sqrt\{([^{}]+)\}",
+            r"√(\1)",
+            texte
+        )
+
+        # Exposants
         texte = re.sub(
             r"\^\{([^{}]+)\}",
             r"^(\1)",
             texte
         )
 
+        # Suppression des délimiteurs LaTeX
+        texte = texte.replace("$", "")
+
+        # Suppression des commandes de présentation
+        texte = texte.replace(r"\left", "")
+        texte = texte.replace(r"\right", "")
+        texte = texte.replace(r"\,", " ")
+        texte = texte.replace(r"\;", " ")
+
         return texte
+
 
 
     # ------------------------------------------------
