@@ -1065,9 +1065,9 @@ CONTRÔLE FINAL :
 Vérifie les calculs et la cohérence de la rédaction.
 """
 
-CONTRÔLE FINAL :
-Vérifie les calculs et la cohérence de la rédaction.
-"""
+
+
+
 
     contenu = f"""
 ÉNONCÉ DE L'EXERCICE :
