@@ -2219,15 +2219,15 @@ class FigureGeometrique(Flowable):
     # GÉNÉRATION FINALE
     # ------------------------------------------------
 
-      doc.build(
+    doc.build(
         story,
         onFirstPage=pied_de_page,
         onLaterPages=pied_de_page
     )
 
-     buffer.seek(0)  
+    buffer.seek(0)
 
-     return buffer
+    return buffer
 
 
 def verifier_sympy_disponible():
@@ -2235,7 +2235,7 @@ def verifier_sympy_disponible():
     Vérifie que SymPy est correctement installé
     et capable d'effectuer un calcul exact.
     """
-    try:     
+    try:
         import sympy as sp
 
         resultat = sp.Rational(1, 2) + sp.Rational(1, 3)
@@ -2243,7 +2243,8 @@ def verifier_sympy_disponible():
         return resultat == sp.Rational(5, 6)
 
     except Exception:
-        return False
+        return False   
+    
 
 
 
