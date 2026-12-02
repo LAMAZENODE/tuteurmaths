@@ -1161,9 +1161,8 @@ def convertir_latex_pdf(texte):
         r"\mathbb{R}": "ℝ",
     }
 
-
-        for commande, symbole in remplacements.items():
-            texte = texte.replace(commande, symbole)
+    for commande, symbole in remplacements.items():
+        texte = texte.replace(commande, symbole)
 
         # Racines carrées
         texte = re.sub(
