@@ -22,7 +22,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 def generer_pdf_sujet(texte_sujet):
 
 # Cookie manager (optionnel)
-try:
+ try:
     import extra_streamlit_components as stx
     COOKIES_DISPONIBLES = True
 except ImportError:
