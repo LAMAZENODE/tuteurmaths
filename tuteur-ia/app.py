@@ -1137,14 +1137,16 @@ def generer_pdf_sujet(texte_sujet):
         getSampleStyleSheet,
         ParagraphStyle
     )
-    from reportlab.platypus import (
-        SimpleDocTemplate,
-        Paragraph,
-        Spacer,
-        HRFlowable,
-        KeepTogether,
-        Flowable
-    )
+   from reportlab.platypus import (
+      SimpleDocTemplate,
+      Paragraph,
+      Spacer,
+      HRFlowable,
+      KeepTogether,
+      Flowable,
+     Image
+ )
+    
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
         # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
