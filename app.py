@@ -2224,14 +2224,13 @@ def verifier_sympy_disponible():
 
 
 
-
 def verifier_notation_maths(texte):
     """
     Contrôle strict de la notation mathématique.
 
-    1. Vérifie les délimiteurs $...$.
-    2. Refuse les délimiteurs alternatifs.
-    3. Vérifie les accolades.
+    1. Refuse les délimiteurs alternatifs.
+    2. Vérifie les paires de $.
+    3. Vérifie les accolades dans les formules.
     4. Détecte les expressions mathématiques hors LaTeX.
     """
 
@@ -2242,23 +2241,22 @@ def verifier_notation_maths(texte):
     if not texte or not texte.strip():
         return False, ["Le sujet est vide."]
 
-    # ------------------------------------------------
-    # 1. REFUSER LES AUTRES DÉLIMITEURS LATEX
-    # ------------------------------------------------
+    # 1. Refuser les délimiteurs alternatifs
 
-    if re.search(r"(?<!\\)\$\$|\\[\[\]()]", texte):
+    if re.search(r"(?<!\\)\$\$|\\(?:\[|\]|\(|\))", texte):
         erreurs.append(
             "Délimiteur interdit : seules les formules "
             "encadrées par $...$ sont autorisées."
         )
 
-    # ------------------------------------------------
-    # 2. IDENTIFIER LES FORMULES ENCADRÉES PAR $...$
-    # ------------------------------------------------
+    # 2. Identifier les formules LaTeX
 
     segments_math = []
+    texte_hors_latex = []
+
     ouverture = None
     debut = None
+    position = 0
 
     for i, caractere in enumerate(texte):
 
@@ -2266,6 +2264,7 @@ def verifier_notation_maths(texte):
             continue
 
         # Ignorer les dollars échappés
+
         nb_antislash = 0
         j = i - 1
 
@@ -2276,35 +2275,59 @@ def verifier_notation_maths(texte):
         if nb_antislash % 2 == 1:
             continue
 
-        # Refuser les doubles dollars
-        if (i > 0 and texte[i - 1] == "$") or (
-            i + 1 < len(texte) and texte[i + 1] == "$"
+        # Ignorer les doubles dollars
+
+        if (
+            (i > 0 and texte[i - 1] == "$")
+            or (i + 1 < len(texte) and texte[i + 1] == "$")
         ):
             continue
 
         if ouverture is None:
+
+            texte_hors_latex.append(
+                texte[position:i]
+            )
+
             ouverture = True
             debut = i
 
         else:
+
             formule = texte[debut + 1:i].strip()
 
             if not formule:
-                erreurs.append("Une formule LaTeX est vide.")
+                erreurs.append(
+                    "Une formule LaTeX est vide."
+                )
 
             # Vérification des accolades
+
             niveau = 0
 
-            for caractere_formule in formule:
+            for k, caractere_formule in enumerate(formule):
+
+                if caractere_formule not in "{}":
+                    continue
+
+                nb_slash = 0
+                j = k - 1
+
+                while j >= 0 and formule[j] == "\\":
+                    nb_slash += 1
+                    j -= 1
+
+                if nb_slash % 2 == 1:
+                    continue
 
                 if caractere_formule == "{":
                     niveau += 1
 
-                elif caractere_formule == "}":
+                else:
                     niveau -= 1
 
-                    if niveau < 0:
-                        break
+                if niveau < 0:
+                    break
 
             if niveau != 0:
                 erreurs.append(
@@ -2313,50 +2336,47 @@ def verifier_notation_maths(texte):
 
             segments_math.append((debut, i + 1))
 
+            position = i + 1
             ouverture = None
             debut = None
 
+    # Détecter un dollar non fermé
+
     if ouverture is not None:
+
         erreurs.append(
             "Une formule contient un délimiteur $ non fermé."
         )
 
-    # ------------------------------------------------
-    # 3. EXTRAIRE LE TEXTE HORS LATEX
-    # ------------------------------------------------
-
-    texte_hors_latex = []
-    position = 0
-
-    for debut_segment, fin_segment in segments_math:
+    else:
 
         texte_hors_latex.append(
-            texte[position:debut_segment]
+            texte[position:]
         )
-
-        position = fin_segment
-
-    texte_hors_latex.append(texte[position:])
 
     texte_hors_latex = " ".join(texte_hors_latex)
 
-    # ------------------------------------------------
-    # 4. DÉTECTER LES FORMULES NON ENCADRÉES
-    # ------------------------------------------------
+    # 3. Détecter les expressions mathématiques hors LaTeX
 
     motifs_formules = [
 
-        # Fonctions logarithmiques et autres fonctions
+        # Fonctions mathématiques
         r"\b(?:ln|log|exp|sqrt)\s*\(",
 
-        # Fonction suivie d'une égalité
-        r"\b[A-Za-z]\w*\s*\([^()\n]*\)\s*=",
+        # Définition d'une fonction
+        r"\b[fgh]\s*\(\s*x\s*\)\s*=",
 
-        # Expressions algébriques comme x - 1 ou x + 2
-        r"\b[A-Za-z]\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
+        # Dérivées
+        r"\b[fgh](?:['′])\s*\(\s*x\s*\)\s*=",
+
+        # Calculs numériques
+        r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
+
+        # Expressions algébriques
+        r"(?<!\w)[A-Za-z](?:_\w+)?\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
 
         # Exposants Unicode
-        r"\b[A-Za-z]\w*\s*[²³⁴⁵⁶⁷⁸⁹]",
+        r"\b[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
 
         # Ensembles numériques
         r"[ℝℕℤℚ]",
@@ -2364,27 +2384,33 @@ def verifier_notation_maths(texte):
         # Symboles mathématiques
         r"[≤≥≠∈∉∞]",
 
-        # Commandes LaTeX non encadrées
+        # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
     ]
 
-    for motif_formule in motifs_formules:
+    for motif in motifs_formules:
 
-        if re.search(motif_formule, texte_hors_latex):
+        correspondance = re.search(
+            motif,
+            texte_hors_latex
+        )
+
+        if correspondance:
 
             erreurs.append(
                 "Expression mathématique détectée hors "
-                "des délimiteurs LaTeX. Toutes les formules "
-                "doivent être encadrées par $...$."
+                "des délimiteurs LaTeX : "
+                f"{correspondance.group(0)!r}"
             )
 
             break
 
-    # ------------------------------------------------
-    # 5. VALIDATION FINALE
-    # ------------------------------------------------
+    # 4. Validation finale
 
     return len(erreurs) == 0, erreurs
+
+
+
 
 
 
@@ -2789,25 +2815,51 @@ def verifier_derives_sujet_sympy(texte_sujet):
     fonctions = {}
     derivees = {}
 
+   
+    
     def convertir_expression(expression):
         expression = expression.strip()
 
-        # Conversions mathématiques simples
+        # Conversions mathématiques
         expression = expression.replace("^", "**")
         expression = expression.replace(r"\ln", "log")
-        expression = expression.replace("ln", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
+        expression = expression.replace(r"\cdot", "*")
+        expression = expression.replace(r"\times", "*")
+        expression = expression.replace(r"\left", "")
+        expression = expression.replace(r"\right", "")
+        expression = expression.replace("{", "(")
+        expression = expression.replace("}", ")")
 
-        return sp.sympify(
+        from sympy.parsing.sympy_parser import (
+            parse_expr,
+            standard_transformations,
+            implicit_multiplication_application,
+            convert_xor
+        )
+
+        transformations = standard_transformations + (
+            implicit_multiplication_application,
+            convert_xor
+        )
+
+        x = sp.Symbol("x")
+
+        return parse_expr(
             expression,
-            locals={
-                "x": sp.Symbol("x"),
+            local_dict={
+                "x": x,
+                "e": sp.E,
+                "E": sp.E,
                 "log": sp.log,
+                "ln": sp.log,
                 "sqrt": sp.sqrt,
                 "exp": sp.exp
-            }
+            },
+            transformations=transformations
         )
+
 
     for nom, expression in motif_fonction.findall(texte_sujet):
         try:
@@ -2975,15 +3027,36 @@ en LaTeX et encadrées par $...$.
 
 
 
+
 Exemples :
 - $e^{{3x-1}}$
 - $\\exp(x)$
+- $f(x)=x^2+3x-1$
+- $f'(x)=2x+3$
 - $\\sqrt{{4x}}$
 - $\\frac{{1}}{{4}}$
 - $\\mathbb{{R}}$
 - $u_{{n+1}}$
 - $\\lim_{{x\\to +\\infty}}$
-- $f'(x)$
+Toute définition de fonction doit être entièrement
+encadrée par $...$.
+IMPORTANT : CONTRÔLE AVANT DE RÉPONDRE
+
+Avant de produire le sujet, vérifie chaque ligne.
+Si tu écris une expression comme f(x) =, f'(x) =,
+g(t) = ou une équation, place toute l'expression
+mathématique dans les mêmes délimiteurs $...$.
+
+Exemple :
+Incorrect : La fonction f(x) = $x^2+1$.
+Correct : La fonction $f(x)=x^2+1$.
+
+Ne commence jamais une formule en dehors de $...$.
+Écris par exemple :
+On considère la fonction $f(x)=x^2+3x-1$.
+
+N'écris jamais :
+On considère la fonction f(x) = x²+3x-1.
 
 
 Ne remplace jamais les formules par des approximations
@@ -3003,6 +3076,11 @@ Réponds uniquement avec le sujet final en français.
                         instructions,
                         contenu="Génère le sujet demandé."
                     )
+                    st.text_area(
+                       "SUJET BRUT REÇU DE GEMINI",
+                        sujet or "",
+                        height=500
+                   ) 
 
                     if sujet and sujet.strip():
 
@@ -3164,49 +3242,94 @@ Vérifie :
 10. L'absence d'ambiguïté.
 
 ==================================================
+
 MISSION 5 : DÉTECTION ET CORRECTION DES ERREURS
 ==================================================
 
-Pour chaque anomalie détectée :
+Analyse intégralement le sujet.
 
-1. Indique précisément l'exercice et la question.
+Vérifie obligatoirement :
+
+1. LES ERREURS MATHÉMATIQUES
+- Formules incorrectes.
+- Dérivées incorrectes.
+- Limites incorrectes.
+- Calculs erronés dans les données.
+- Propriétés mathématiques fausses.
+- Questions impossibles ou ambiguës.
+- Incohérences entre les hypothèses et les questions.
+
+2. LES ERREURS PÉDAGOGIQUES
+- Questions mal formulées.
+- Consignes ambiguës.
+- Données manquantes.
+- Niveau scolaire inadapté.
+- Difficulté incohérente avec le chapitre.
+
+3. LES ERREURS DE FRANÇAIS
+- Orthographe.
+- Grammaire.
+- Conjugaison.
+- Accords.
+- Ponctuation.
+- Formulations incorrectes.
+
+4. LA NOTATION MATHÉMATIQUE
+
+Toutes les expressions mathématiques doivent être encadrées par $...$.
+
+
+Exemples :
+
+g(t) = 10e^{{-0,2t}}
+doit devenir :
+$g(t)=10e^{{-0,2t}}$
+
+f(x) = (2x - 3)e^x
+doit devenir :
+$f(x)=(2x-3)e^x$
+
+Conserve les virgules décimales françaises.
+Ne modifie jamais le sens des formules.
+Ne laisse aucune formule mathématique hors des délimiteurs $...$.
+
+POUR CHAQUE ERREUR :
+
+1. Indique l'exercice et la question.
 2. Cite uniquement le passage problématique.
 3. Explique la nature de l'erreur.
-4. Explique pourquoi l'énoncé pose problème.
-5. Propose une formulation corrigée.
-6. Vérifie que la correction ne crée pas
-   une nouvelle anomalie.
+4. Explique pourquoi il pose problème.
+5. Propose une correction.
+6. Vérifie que la correction ne crée pas une nouvelle erreur.
 
-IMPORTANT :
+INTERDICTION ABSOLUE :
 
-Tu peux donner une formule corrigée dans l'énoncé
-lorsque cela est nécessaire.
-
-En revanche, tu ne dois jamais donner :
-- La réponse à une question.
-- Le résultat d'un calcul demandé.
-- Une démonstration complète.
+Ne donne jamais :
+- La réponse aux questions.
+- Le résultat des calculs demandés.
 - Les étapes de résolution.
+- Une démonstration complète.
+- Les solutions recherchées.
 - Un tableau de variations rempli.
 - Un tableau de signes rempli.
-- Les valeurs des solutions recherchées.
-- La correction intégrale d'un exercice.
+- La correction intégrale des exercices.
 
 ==================================================
 MISSION 6 : VÉRIFICATION DU BARÈME
 ==================================================
 
-Vérifie que :
+Vérifie :
 
-- Le total des points correspond au barème annoncé.
+- Le total des points.
+- La somme des points de chaque exercice.
+- La répartition des points par question.
+- La cohérence entre le travail demandé et les points attribués.
+- La cohérence entre la durée et le travail demandé.
 
+Effectue réellement les additions nécessaires.
 
-- Chaque question possède une attribution cohérente.
-- Les points sont proportionnés au travail demandé.
-- Aucune question importante n'est sous-évaluée.
-- La durée est compatible avec le barème.
-
-Ne modifie pas le barème sans expliquer pourquoi.
+Signale toute incohérence.
+Ne modifie jamais le barème sans expliquer pourquoi.
 
 ==================================================
 MISSION 7 : CONTRÔLE FINAL
@@ -3214,12 +3337,20 @@ MISSION 7 : CONTRÔLE FINAL
 
 Effectue une dernière vérification complète.
 
-Ne déclare jamais un sujet conforme si une erreur
-mathématique importante subsiste.
+Vérifie :
+- Le niveau scolaire.
+- Le chapitre.
+- Les mathématiques.
+- La pédagogie.
+- L'orthographe.
+- La notation mathématique.
+- Le barème.
+- Les figures.
+- La cohérence générale du sujet.
 
-Si une anomalie est détectée, elle doit être signalée.
+Ne déclare jamais un sujet conforme si une erreur importante subsiste.
 
-Si tu n'es pas certain, indique-le clairement.
+Si une vérification est impossible, indique-le clairement.
 
 N'invente jamais une validation.
 
@@ -3227,7 +3358,7 @@ N'invente jamais une validation.
 FORMAT DE RÉPONSE OBLIGATOIRE
 ==================================================
 
-Commence par UN SEUL des trois statuts :
+Commence par UN SEUL statut :
 
 SUJET CONFORME
 SUJET À CORRIGER
@@ -3238,24 +3369,16 @@ Puis présente :
 1. BILAN GÉNÉRAL
 2. ERREURS MATHÉMATIQUES DÉTECTÉES
 3. ERREURS PÉDAGOGIQUES DÉTECTÉES
-4. CORRECTIONS PROPOSÉES
-5. VÉRIFICATION DU BARÈME
-6. CONCLUSION FINALE
+4. ERREURS D'ORTHOGRAPHE ET DE NOTATION
+5. CORRECTIONS PROPOSÉES
+6. VÉRIFICATION DU BARÈME
+7. CONCLUSION FINALE
 
-Pour chaque anomalie, sois précis et concis.
-
-Si aucune erreur n'est détectée, indique-le clairement.
-
-RÈGLE ABSOLUE :
-
-TON RAPPORT EST DESTINÉ À L'ENSEIGNANT
-POUR CONTRÔLER LA QUALITÉ DU SUJET.
-
-IL NE DOIT JAMAIS DEVENIR UN CORRIGÉ
-DESTINÉ AUX ÉLÈVES.
+Le rapport est destiné à l'enseignant.
 
 NE DONNE AUCUNE SOLUTION AUX EXERCICES.
-NE RÉSOUS AUCUNE QUESTION DANS TA RÉPONSE.
+NE RÉSOUS AUCUNE QUESTION.
+NE TRANSFORME JAMAIS CE RAPPORT EN CORRIGÉ POUR LES ÉLÈVES.
 """
    
 
