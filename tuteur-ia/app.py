@@ -1137,15 +1137,15 @@ def generer_pdf_sujet(texte_sujet):
         getSampleStyleSheet,
         ParagraphStyle
     )
-   from reportlab.platypus import (
-      SimpleDocTemplate,
-      Paragraph,
-      Spacer,
-      HRFlowable,
-      KeepTogether,
-      Flowable,
-     Image
- )
+    from reportlab.platypus import (
+       SimpleDocTemplate,
+       Paragraph,
+       Spacer,
+       HRFlowable,
+       KeepTogether,
+       Flowable,
+      Image
+   )
     
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
