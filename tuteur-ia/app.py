@@ -1052,7 +1052,18 @@ NOTATION MATHÉMATIQUE OBLIGATOIRE :
 - Ne jamais utiliser $$, \\(, \\), \\[ ou \\].
 - Exemple correct : $f(x) = x^2 + 2\\ln(x)$.
 - Ne jamais écrire une formule mathématique en dehors de $...$.
+- Pour chaque exercice appliqué, vérifier la cohérence entre
+  la fonction, les unités et les valeurs numériques.
+- Pour chaque question de seuil, vérifier que le seuil est
+  atteignable sur l'intervalle étudié.
+- Vérifier les fractions et leur sens : ne jamais confondre
+  2/5 et 5/2.
+- Résoudre numériquement les équations de seuil et vérifier
+  que les solutions appartiennent à l'intervalle étudié.
 
+CONTRÔLE FINAL :
+Vérifie les calculs et la cohérence de la rédaction.
+"""
 
 CONTRÔLE FINAL :
 Vérifie les calculs et la cohérence de la rédaction.
