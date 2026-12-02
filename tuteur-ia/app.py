@@ -3076,11 +3076,8 @@ Réponds uniquement avec le sujet final en français.
                         instructions,
                         contenu="Génère le sujet demandé."
                     )
-                    st.text_area(
-                       "SUJET BRUT REÇU DE GEMINI",
-                        sujet or "",
-                        height=500
-                   ) 
+                   
+                    
 
                     if sujet and sujet.strip():
 
