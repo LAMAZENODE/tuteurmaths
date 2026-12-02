@@ -2160,7 +2160,8 @@ class FigureGeometrique(Flowable):
             )
             continue
 
-        # --------------------------------------------
+      
+           # --------------------------------------------
         # QUESTIONS NUMÉROTÉES
         # --------------------------------------------
 
@@ -2194,8 +2195,7 @@ class FigureGeometrique(Flowable):
         if ligne.startswith(("- ", "* ", "• ")):
             ligne = "• " + ligne[2:]
 
-      
-           # --------------------------------------------
+        # --------------------------------------------
         # TEXTE ORDINAIRE
         # --------------------------------------------
 
@@ -2213,7 +2213,7 @@ class FigureGeometrique(Flowable):
                 contenu,
                 style_normal
             )
-        ) 
+        )
 
     # ------------------------------------------------
     # GÉNÉRATION FINALE
@@ -2229,12 +2229,13 @@ class FigureGeometrique(Flowable):
 
     return buffer
 
+
 def verifier_sympy_disponible():
     """
     Vérifie que SymPy est correctement installé
     et capable d'effectuer un calcul exact.
     """
-    try:
+    try:     
         import sympy as sp
 
         resultat = sp.Rational(1, 2) + sp.Rational(1, 3)
