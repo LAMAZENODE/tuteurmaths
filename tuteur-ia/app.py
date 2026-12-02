@@ -1140,7 +1140,7 @@ def afficher_erreur_ia(api_error):
 
 
 def convertir_latex_pdf(texte):
-        import re
+    import re
 
         # Commandes mathématiques
         remplacements = {
@@ -1201,12 +1201,12 @@ class FigureGeometrique(Flowable):
         self.width = 420
         self.height = 190
 
-        def draw(self):
+   def draw(self):
 
-            c = self.canv
-            donnees = self.donnees
+        c = self.canv
+        donnees = self.donnees
 
-            points = donnees.get("points", {})
+        points = donnees.get("points", {})
 
             if not points:
                 return
@@ -2014,7 +2014,7 @@ class FigureGeometrique(Flowable):
     for ligne in lignes:
 
         ligne = ligne.strip()
-               # Détection et création des figures géométriques
+        # Détection et création des figures géométriques
         if ligne.startswith("FIGURE_JSON:"):
             try:
                 donnees_figure = json.loads(
