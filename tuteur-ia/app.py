@@ -25,7 +25,7 @@ def generer_pdf_sujet(texte_sujet):
  try:
     import extra_streamlit_components as stx
     COOKIES_DISPONIBLES = True
-except ImportError:
+ except ImportError:
     COOKIES_DISPONIBLES = False
 
 # ============================================================
