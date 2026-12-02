@@ -1201,7 +1201,7 @@ class FigureGeometrique(Flowable):
         self.width = 420
         self.height = 190
 
-   def draw(self):
+    def draw(self):
 
         c = self.canv
         donnees = self.donnees
