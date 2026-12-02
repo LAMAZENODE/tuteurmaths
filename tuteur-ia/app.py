@@ -2225,9 +2225,9 @@ class FigureGeometrique(Flowable):
         onLaterPages=pied_de_page
     )
 
-    buffer.seek(0)
+    buffer.seek(0)  
 
-    return buffer
+   return buffer
 
 
 def verifier_sympy_disponible():
