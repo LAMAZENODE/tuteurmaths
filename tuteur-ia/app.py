@@ -1142,24 +1142,25 @@ def afficher_erreur_ia(api_error):
 def convertir_latex_pdf(texte):
     import re
 
-        # Commandes mathématiques
-          remplacements = {
-            r"\infty": "∞",
-            r"\neq": "≠",
-            r"\leqslant": "≤",
-            r"\geqslant": "≥",
-            r"\leq": "≤",
-            r"\geq": "≥",
-            r"\times": "×",
-            r"\cdot": "·",
-            r"\pi": "π",
-            r"\ln": "ln",
-            r"\log": "log",
-            r"\exp": "exp",
-            r"\mathcal{T}": "T",
-            r"\mathcal{C}": "C",
-            r"\mathbb{R}": "ℝ",
-        }
+    # Commandes mathématiques
+    remplacements = {
+        r"\infty": "∞",
+        r"\neq": "≠",
+        r"\leqslant": "≤",
+        r"\geqslant": "≥",
+        r"\leq": "≤",
+        r"\geq": "≥",
+        r"\times": "×",
+        r"\cdot": "·",
+        r"\pi": "π",
+        r"\ln": "ln",
+        r"\log": "log",
+        r"\exp": "exp",
+        r"\mathcal{T}": "T",
+        r"\mathcal{C}": "C",
+        r"\mathbb{R}": "ℝ",
+    }
+
 
         for commande, symbole in remplacements.items():
             texte = texte.replace(commande, symbole)
