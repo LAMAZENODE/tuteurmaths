@@ -2348,7 +2348,7 @@ def verifier_notation_maths(texte):
 
     motifs_formules = [
 
-        r"\b(?:ln|log|exp|sqrt)\s*\(",
+        r"(?<![A-Za-z\\])(?:ln|log|exp|sqrt)\s*\(",
 
         r"\b[fgh]\s*\(\s*x\s*\)\s*=",
 
