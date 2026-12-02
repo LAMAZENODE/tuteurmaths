@@ -1143,7 +1143,7 @@ def convertir_latex_pdf(texte):
     import re
 
         # Commandes mathématiques
-        remplacements = {
+          remplacements = {
             r"\infty": "∞",
             r"\neq": "≠",
             r"\leqslant": "≤",
