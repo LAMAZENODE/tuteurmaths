@@ -1047,6 +1047,13 @@ PRÉSENTATION MATHÉMATIQUE :
 - Ne répète pas les titres.
 - N'ajoute aucun texte hors de la correction.
 
+NOTATION MATHÉMATIQUE OBLIGATOIRE :
+- Toutes les formules doivent être encadrées par un seul dollar $ au début et un seul dollar $ à la fin.
+- Ne jamais utiliser $$, \\(, \\), \\[ ou \\].
+- Exemple correct : $f(x) = x^2 + 2\\ln(x)$.
+- Ne jamais écrire une formule mathématique en dehors de $...$.
+
+
 CONTRÔLE FINAL :
 Vérifie les calculs et la cohérence de la rédaction.
 """
