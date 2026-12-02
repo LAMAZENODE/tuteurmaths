@@ -2882,8 +2882,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
         expression = expression.replace("{", "(")
         expression = expression.replace("}", ")")
 
-        
-from sympy.parsing.sympy_parser import (
+ from sympy.parsing.sympy_parser import (
     parse_expr,
     standard_transformations,
     implicit_multiplication,
@@ -2893,7 +2892,9 @@ from sympy.parsing.sympy_parser import (
 transformations = standard_transformations + (
     implicit_multiplication,
     convert_xor
-)
+)       
+
+
 
         return parse_expr(
             expression,
