@@ -1194,11 +1194,11 @@ def convertir_latex_pdf(texte):
     # DESSIN DES FIGURES GÉOMÉTRIQUES
     # ------------------------------------------------
 class FigureGeometrique(Flowable):
-        def __init__(self, donnees):
-            super().__init__()
-            self.donnees = donnees
-            self.width = 420
-            self.height = 190
+    def __init__(self, donnees):
+        super().__init__()
+        self.donnees = donnees
+        self.width = 420
+        self.height = 190
 
         def draw(self):
 
