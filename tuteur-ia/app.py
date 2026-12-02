@@ -2810,7 +2810,8 @@ def verifier_derives_sujet_sympy(texte_sujet):
     if not texte_sujet or not texte_sujet.strip():
         return False, ["Le sujet est vide."]
 
-    # Recherche des fonctions et de leurs dérivées annoncées
+    x = sp.Symbol("x")
+
     motif_fonction = re.compile(
         r"\b([fgh])\(x\)\s*=\s*\$?([^$\n]+)\$?",
         re.IGNORECASE
@@ -2824,20 +2825,91 @@ def verifier_derives_sujet_sympy(texte_sujet):
     fonctions = {}
     derivees = {}
 
-   
-    
-    def convertir_expression(expression):
+    def extraire_groupe(expression, position):
+        if position >= len(expression) or expression[position] != "{":
+            raise ValueError("Accolade ouvrante manquante.")
+
+        profondeur = 0
+
+        for i in range(position, len(expression)):
+            if expression[i] == "{":
+                profondeur += 1
+            elif expression[i] == "}":
+                profondeur -= 1
+
+                if profondeur == 0:
+                    return expression[position + 1:i], i + 1
+
+        raise ValueError("Accolade fermante manquante.")
+
+    def convertir_fractions(expression):
         expression = expression.strip()
 
-        # Conversions mathématiques
-        expression = expression.replace("^", "**")
-        expression = expression.replace(r"\ln", "log")
-        expression = expression.replace(r"\sqrt", "sqrt")
-        expression = expression.replace(r"\exp", "exp")
-        expression = expression.replace(r"\cdot", "*")
-        expression = expression.replace(r"\times", "*")
+        motif = re.search(
+            r"\\(?:dfrac|tfrac|frac)\s*\{",
+            expression
+        )
+
+        while motif:
+            debut = motif.start()
+            position = motif.end() - 1
+
+            numerateur, fin_num = extraire_groupe(
+                expression, position
+            )
+
+            while fin_num < len(expression) and expression[fin_num].isspace():
+                fin_num += 1
+
+            denominateur, fin_den = extraire_groupe(
+                expression, fin_num
+            )
+
+            num = convertir_fractions(numerateur)
+            den = convertir_fractions(denominateur)
+
+            remplacement = f"(({num})/({den}))"
+
+            expression = (
+                expression[:debut]
+                + remplacement
+                + expression[fin_den:]
+            )
+
+            motif = re.search(
+                r"\\(?:dfrac|tfrac|frac)\s*\{",
+                expression
+            )
+
+        return expression
+
+    def convertir_expression(expression):
+
+        expression = expression.strip()
+
+        # Conversion des fractions LaTeX
+        expression = convertir_fractions(expression)
+
+        # Suppression des commandes de présentation
         expression = expression.replace(r"\left", "")
         expression = expression.replace(r"\right", "")
+        expression = expression.replace(r"\,", "")
+        expression = expression.replace(r"\;", "")
+        expression = expression.replace(r"\!", "")
+
+        # Fonctions mathématiques
+        expression = expression.replace(r"\ln", "log")
+        expression = expression.replace(r"\log", "log")
+        expression = expression.replace(r"\sqrt", "sqrt")
+        expression = expression.replace(r"\exp", "exp")
+
+        # Opérations
+        expression = expression.replace(r"\cdot", "*")
+        expression = expression.replace(r"\times", "*")
+        expression = expression.replace("^", "**")
+
+        # Autres notations
+        expression = expression.replace(r"\pi", "pi")
         expression = expression.replace("{", "(")
         expression = expression.replace("}", ")")
 
@@ -2853,14 +2925,13 @@ def verifier_derives_sujet_sympy(texte_sujet):
             convert_xor
         )
 
-        x = sp.Symbol("x")
-
         return parse_expr(
             expression,
             local_dict={
                 "x": x,
                 "e": sp.E,
                 "E": sp.E,
+                "pi": sp.pi,
                 "log": sp.log,
                 "ln": sp.log,
                 "sqrt": sp.sqrt,
@@ -2869,26 +2940,29 @@ def verifier_derives_sujet_sympy(texte_sujet):
             transformations=transformations
         )
 
-
+    # Analyse des fonctions
     for nom, expression in motif_fonction.findall(texte_sujet):
         try:
             fonctions[nom.lower()] = convertir_expression(expression)
+
         except Exception:
             erreurs.append(
                 f"Fonction {nom}(x) impossible à analyser : "
                 f"{expression.strip()}"
             )
 
+    # Analyse des dérivées annoncées
     for nom, expression in motif_derivee.findall(texte_sujet):
         try:
             derivees[nom.lower()] = convertir_expression(expression)
+
         except Exception:
             erreurs.append(
                 f"Dérivée de {nom}(x) impossible à analyser : "
                 f"{expression.strip()}"
             )
 
-    # Comparaison entre la dérivée annoncée et la dérivée réelle
+    # Comparaison avec les dérivées réelles
     for nom, derivee_annoncee in derivees.items():
 
         if nom not in fonctions:
@@ -2898,24 +2972,32 @@ def verifier_derives_sujet_sympy(texte_sujet):
             )
             continue
 
-        derivee_reelle = sp.diff(
-            fonctions[nom],
-            sp.Symbol("x")
-        )
+        try:
+            derivee_reelle = sp.diff(
+                fonctions[nom],
+                x
+            )
 
-        difference = sp.simplify(
-            derivee_reelle - derivee_annoncee
-        )
+            difference = sp.simplify(
+                derivee_reelle - derivee_annoncee
+            )
 
-        if difference != 0:
+            if difference != 0:
+                erreurs.append(
+                    f"Dérivée incorrecte pour {nom}(x). "
+                    f"Dérivée annoncée : {derivee_annoncee}. "
+                    f"Dérivée calculée : {derivee_reelle}."
+                )
+
+        except Exception as erreur:
             erreurs.append(
-                f"Dérivée incorrecte pour {nom}(x). "
-                f"Dérivée annoncée : {derivee_annoncee}. "
-                f"La comparaison avec la fonction de départ "
-                "n'est pas satisfaisante."
+                f"Impossible de vérifier la dérivée de {nom}(x) : "
+                f"{erreur}"
             )
 
     return len(erreurs) == 0, erreurs
+
+
 
 def afficher_generateur_sujet():
 
