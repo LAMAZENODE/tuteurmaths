@@ -1138,8 +1138,7 @@ def afficher_erreur_ia(api_error):
 
 
 
-    def convertir_latex_pdf(texte):
-
+def convertir_latex_pdf(texte):
         import re
 
         # Commandes mathématiques
