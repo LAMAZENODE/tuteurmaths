@@ -2222,7 +2222,7 @@ class FigureGeometrique(Flowable):
     # GÉNÉRATION FINALE
     # ------------------------------------------------
 
-     doc.build(
+    doc.build(
          story,
          onFirstPage=pied_de_page,
          onLaterPages=pied_de_page
