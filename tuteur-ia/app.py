@@ -2362,8 +2362,7 @@ def verifier_notation_maths(texte):
     motifs_formules = [
 
         # Fonctions mathématiques
-        r"\b(?:ln|log|exp|sqrt)\s*\(",
-
+        r"\b(?:ln|log|exp|sqrt)\s*\(\s*[A-Za-z0-9]",
         # Définition d'une fonction
         r"\b[fgh]\s*\(\s*x\s*\)\s*=",
 
