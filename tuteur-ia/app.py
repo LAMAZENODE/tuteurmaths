@@ -19,14 +19,13 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_RIGHT
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-def generer_pdf_sujet(texte_sujet):
 
-    # Cookie manager (optionnel)
-    try:
-       import extra_streamlit_components as stx
-       COOKIES_DISPONIBLES = True
-    except ImportError:
-       COOKIES_DISPONIBLES = False
+# Cookie manager (optionnel)
+try:
+    import extra_streamlit_components as stx
+    COOKIES_DISPONIBLES = True
+except ImportError:
+    COOKIES_DISPONIBLES = False
 
 # ============================================================
 # TRADUCTIONS DE SECOURS
@@ -1048,27 +1047,9 @@ PRÉSENTATION MATHÉMATIQUE :
 - Ne répète pas les titres.
 - N'ajoute aucun texte hors de la correction.
 
-NOTATION MATHÉMATIQUE OBLIGATOIRE :
-- Toutes les formules doivent être encadrées par un seul dollar $ au début et un seul dollar $ à la fin.
-- Ne jamais utiliser $$, \\(, \\), \\[ ou \\].
-- Exemple correct : $f(x) = x^2 + 2\\ln(x)$.
-- Ne jamais écrire une formule mathématique en dehors de $...$.
-- Pour chaque exercice appliqué, vérifier la cohérence entre
-  la fonction, les unités et les valeurs numériques.
-- Pour chaque question de seuil, vérifier que le seuil est
-  atteignable sur l'intervalle étudié.
-- Vérifier les fractions et leur sens : ne jamais confondre
-  2/5 et 5/2.
-- Résoudre numériquement les équations de seuil et vérifier
-  que les solutions appartiennent à l'intervalle étudié.
-
 CONTRÔLE FINAL :
 Vérifie les calculs et la cohérence de la rédaction.
 """
-
-
-
-
 
     contenu = f"""
 ÉNONCÉ DE L'EXERCICE :
@@ -1137,163 +1118,155 @@ def afficher_erreur_ia(api_error):
 
 
 
+def generer_pdf_sujet(texte_sujet):
+    from xml.sax.saxutils import escape
 
 
-def convertir_latex_pdf(texte):
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import cm
+    from reportlab.lib.styles import (
+        getSampleStyleSheet,
+        ParagraphStyle
+    )
+    from reportlab.platypus import (
+        SimpleDocTemplate,
+        Paragraph,
+        Spacer,
+        HRFlowable,
+        KeepTogether,
+        Flowable
+    )
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+        # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
+
     import re
 
-    # Commandes mathématiques
-    remplacements = {
-        r"\infty": "∞",
-        r"\neq": "≠",
-        r"\leqslant": "≤",
-        r"\geqslant": "≥",
-        r"\leq": "≤",
-        r"\geq": "≥",
-        r"\times": "×",
-        r"\cdot": "·",
-        r"\pi": "π",
-        r"\ln": "ln",
-        r"\log": "log",
-        r"\exp": "exp",
-        r"\mathcal{T}": "T",
-        r"\mathcal{C}": "C",
-        r"\mathbb{R}": "ℝ",
-    }
+    def convertir_latex_pdf(texte):
 
-    for commande, symbole in remplacements.items():
-        texte = texte.replace(commande, symbole)
+        texte = texte.replace(r"\sqrt{", "√(")
+        texte = texte.replace(r"\times", "×")
+        texte = texte.replace(r"\cdot", "·")
+        texte = texte.replace(r"\infty", "∞")
+        texte = texte.replace(r"\neq", "≠")
+        texte = texte.replace(r"\leq", "≤")
+        texte = texte.replace(r"\geq", "≥")
+        texte = texte.replace(r"\pi", "π")
 
-        # Racines carrées
-        texte = re.sub(
-            r"\\sqrt\{([^{}]+)\}",
-            r"√(\1)",
-            texte
-        )
-
-        # Exposants
         texte = re.sub(
             r"\^\{([^{}]+)\}",
             r"^(\1)",
             texte
         )
 
-        # Suppression des délimiteurs LaTeX
-        texte = texte.replace("$", "")
-
-        # Suppression des commandes de présentation
-        texte = texte.replace(r"\left", "")
-        texte = texte.replace(r"\right", "")
-        texte = texte.replace(r"\,", " ")
-        texte = texte.replace(r"\;", " ")
-
-    return texte
-
+        return texte
 
 
     # ------------------------------------------------
     # DESSIN DES FIGURES GÉOMÉTRIQUES
     # ------------------------------------------------
-class FigureGeometrique(Flowable):
-    def __init__(self, donnees):
-        super().__init__()
-        self.donnees = donnees
-        self.width = 420
-        self.height = 190
 
-    def draw(self):
+    class FigureGeometrique(Flowable):
 
-        c = self.canv
-        donnees = self.donnees
+        def __init__(self, donnees):
+            super().__init__()
+            self.donnees = donnees
+            self.width = 420
+            self.height = 190
 
-        points = donnees.get("points", {})
+        def draw(self):
 
-        if not points:
-            return
+            c = self.canv
+            donnees = self.donnees
 
-        # Mise à l'échelle des coordonnées
-        xs = [p[0] for p in points.values()]
-        ys = [p[1] for p in points.values()]
+            points = donnees.get("points", {})
 
-        min_x, max_x = min(xs), max(xs)
-        min_y, max_y = min(ys), max(ys)
+            if not points:
+                return
 
-        largeur = max(max_x - min_x, 1)
-        hauteur = max(max_y - min_y, 1)
+            # Mise à l'échelle des coordonnées
+            xs = [p[0] for p in points.values()]
+            ys = [p[1] for p in points.values()]
 
-        echelle = min(
-            350 / largeur,
-            145 / hauteur
-        )
+            min_x, max_x = min(xs), max(xs)
+            min_y, max_y = min(ys), max(ys)
 
-        def position(nom):
-            x, y = points[nom]
+            largeur = max(max_x - min_x, 1)
+            hauteur = max(max_y - min_y, 1)
 
-            if donnees.get("type") == "points_alignes":
-                y = min_y
-
-            return (
-                45 + (x - min_x) * echelle,
-                25 + (y - min_y) * echelle
-            )
-
-        c.setStrokeColorRGB(0.08, 0.20, 0.38)
-        c.setLineWidth(1.5)
-
-        type_figure = donnees.get("type", "")
-        noms = list(points.keys())
-
-        # Triangle ou triangle rectangle
-        if type_figure in (
-            "triangle",
-            "triangle_rectangle"
-        ) and len(noms) == 3:
-
-            A, B, C = [position(n) for n in noms]
-
-            c.line(*A, *B)
-            c.line(*B, *C)
-            c.line(*C, *A)
-
-            angle = donnees.get("angle_droit")
-
-            if angle in points:
-
-                x, y = position(angle)
-
-                autres = [
-                    n for n in noms if n != angle
-                ]
-
-                p1 = position(autres[0])
-                p2 = position(autres[1])
-
-                import math
-
-                def vecteur(p):
-                    dx = p[0] - x
-                    dy = p[1] - y
-                    longueur = math.hypot(dx, dy)
-
-                    if longueur == 0:
-                        return (0, 0)
-
-                    return (
-                        dx / longueur * 10,
-                        dy / longueur * 10
-                    )
-
-                u = vecteur(p1)
-                v = vecteur(p2)
-
-                q1 = (x + u[0], y + u[1])
-                q2 = (q1[0] + v[0], q1[1] + v[1])
-                q3 = (x + v[0], y + v[1])
-
-                c.line(*q1, *q2)
-                c.line(*q2, *q3)          
           
-        
+            echelle = min(
+                350 / largeur,
+                145 / hauteur
+            )
+            def position(nom):
+                x, y = points[nom]
+
+                if donnees.get("type") == "points_alignes":
+                    y = min_y
+
+                return (
+                    45 + (x - min_x) * echelle,
+                    25 + (y - min_y) * echelle
+                )
+
+            c.setStrokeColorRGB(0.08, 0.20, 0.38)
+            c.setLineWidth(1.5)
+            type_figure = donnees.get("type", "")
+
+            noms = list(points.keys())
+
+            # Triangle ou triangle rectangle
+            if type_figure in (
+                "triangle",
+                "triangle_rectangle"
+            ) and len(noms) == 3:
+
+                A, B, C = [position(n) for n in noms]
+
+                c.line(*A, *B)
+                c.line(*B, *C)
+                c.line(*C, *A)
+
+                angle = donnees.get("angle_droit")
+
+                if angle in points:
+
+                    x, y = position(angle)
+
+                    autres = [
+                        n for n in noms if n != angle
+                    ]
+
+                    p1 = position(autres[0])
+                    p2 = position(autres[1])
+
+                    import math
+
+                    def vecteur(p):
+                        dx = p[0] - x
+                        dy = p[1] - y
+                        longueur = math.hypot(dx, dy)
+
+                        return (
+                            dx / longueur * 10,
+                            dy / longueur * 10
+                        )
+
+                    u = vecteur(p1)
+                    v = vecteur(p2)
+
+                    q1 = (x + u[0], y + u[1])
+                    q2 = (
+                        q1[0] + v[0],
+                        q1[1] + v[1]
+                    )
+                    q3 = (x + v[0], y + v[1])
+
+                    c.line(*q1, *q2)
+                    c.line(*q2, *q3)
 
             # Carré, rectangle ou quadrilatère
             elif type_figure in (
@@ -2016,7 +1989,7 @@ class FigureGeometrique(Flowable):
     for ligne in lignes:
 
         ligne = ligne.strip()
-        # Détection et création des figures géométriques
+               # Détection et création des figures géométriques
         if ligne.startswith("FIGURE_JSON:"):
             try:
                 donnees_figure = json.loads(
@@ -2162,7 +2135,6 @@ class FigureGeometrique(Flowable):
             )
             continue
 
-      
         # --------------------------------------------
         # QUESTIONS NUMÉROTÉES
         # --------------------------------------------
@@ -2197,7 +2169,8 @@ class FigureGeometrique(Flowable):
         if ligne.startswith(("- ", "* ", "• ")):
             ligne = "• " + ligne[2:]
 
-        # --------------------------------------------
+      
+           # --------------------------------------------
         # TEXTE ORDINAIRE
         # --------------------------------------------
 
@@ -2215,7 +2188,7 @@ class FigureGeometrique(Flowable):
                 contenu,
                 style_normal
             )
-        )
+        ) 
 
     # ------------------------------------------------
     # GÉNÉRATION FINALE
@@ -2228,12 +2201,10 @@ class FigureGeometrique(Flowable):
     )
 
     buffer.seek(0)
+
     return buffer
 
-
-def verifier_sympy_disponible():   
-  
-    
+def verifier_sympy_disponible():
     """
     Vérifie que SymPy est correctement installé
     et capable d'effectuer un calcul exact.
@@ -2246,10 +2217,7 @@ def verifier_sympy_disponible():
         return resultat == sp.Rational(5, 6)
 
     except Exception:
-        return False   
-    
-
-
+        return False
 
 
 
@@ -2258,11 +2226,12 @@ def verifier_sympy_disponible():
 
 def verifier_notation_maths(texte):
     """
-    Contrôle la notation mathématique :
+    Contrôle strict de la notation mathématique.
+
     1. Refuse les délimiteurs alternatifs.
     2. Vérifie les paires de $.
-    3. Vérifie les accolades.
-    4. Détecte les formules hors LaTeX.
+    3. Vérifie les accolades dans les formules.
+    4. Détecte les expressions mathématiques hors LaTeX.
     """
 
     import re
@@ -2280,55 +2249,81 @@ def verifier_notation_maths(texte):
             "encadrées par $...$ sont autorisées."
         )
 
-    # 2. Extraire les formules et le texte ordinaire
+    # 2. Identifier les formules LaTeX
 
+    segments_math = []
     texte_hors_latex = []
-    position = 0
-    dans_formule = False
+
+    ouverture = None
     debut = None
+    position = 0
 
     for i, caractere in enumerate(texte):
 
         if caractere != "$":
             continue
 
-        nb_slash = 0
+        # Ignorer les dollars échappés
+
+        nb_antislash = 0
         j = i - 1
 
         while j >= 0 and texte[j] == "\\":
-            nb_slash += 1
+            nb_antislash += 1
             j -= 1
 
-        if nb_slash % 2:
+        if nb_antislash % 2 == 1:
             continue
 
-        if i > 0 and texte[i - 1] == "$":
+        # Ignorer les doubles dollars
+
+        if (
+            (i > 0 and texte[i - 1] == "$")
+            or (i + 1 < len(texte) and texte[i + 1] == "$")
+        ):
             continue
 
-        if i + 1 < len(texte) and texte[i + 1] == "$":
-            continue
+        if ouverture is None:
 
-        if not dans_formule:
+            texte_hors_latex.append(
+                texte[position:i]
+            )
 
-            texte_hors_latex.append(texte[position:i])
+            ouverture = True
             debut = i
-            dans_formule = True
 
         else:
 
             formule = texte[debut + 1:i].strip()
 
             if not formule:
-                erreurs.append("Une formule LaTeX est vide.")
+                erreurs.append(
+                    "Une formule LaTeX est vide."
+                )
+
+            # Vérification des accolades
 
             niveau = 0
 
             for k, caractere_formule in enumerate(formule):
 
+                if caractere_formule not in "{}":
+                    continue
+
+                nb_slash = 0
+                j = k - 1
+
+                while j >= 0 and formule[j] == "\\":
+                    nb_slash += 1
+                    j -= 1
+
+                if nb_slash % 2 == 1:
+                    continue
+
                 if caractere_formule == "{":
                     niveau += 1
 
-                elif caractere_formule == "}":
+                else:
                     niveau -= 1
 
                 if niveau < 0:
@@ -2339,18 +2334,25 @@ def verifier_notation_maths(texte):
                     "Accolades incorrectes dans une formule LaTeX."
                 )
 
+            segments_math.append((debut, i + 1))
+
             position = i + 1
-            dans_formule = False
+            ouverture = None
             debut = None
 
-    if dans_formule:
+    # Détecter un dollar non fermé
+
+    if ouverture is not None:
 
         erreurs.append(
             "Une formule contient un délimiteur $ non fermé."
         )
 
     else:
-        texte_hors_latex.append(texte[position:])
+
+        texte_hors_latex.append(
+            texte[position:]
+        )
 
     texte_hors_latex = " ".join(texte_hors_latex)
 
@@ -2358,22 +2360,31 @@ def verifier_notation_maths(texte):
 
     motifs_formules = [
 
-        r"(?<![A-Za-z\\])(?:ln|log|exp|sqrt)\s*\(",
+        # Fonctions mathématiques
+        r"\b(?:ln|log|exp|sqrt)\s*\(",
 
+        # Définition d'une fonction
         r"\b[fgh]\s*\(\s*x\s*\)\s*=",
 
+        # Dérivées
         r"\b[fgh](?:['′])\s*\(\s*x\s*\)\s*=",
 
+        # Calculs numériques
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
-        r"(?<![\w-])[A-Za-z](?:_\w+)?\s*(?:[+*/^=<>]|-(?=\s|\d|\())\s*(?:\d|[A-Za-z(])",
+        # Expressions algébriques
+        r"(?<!\w)[A-Za-z](?:_\w+)?\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
 
+        # Exposants Unicode
         r"\b[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
 
+        # Ensembles numériques
         r"[ℝℕℤℚ]",
 
+        # Symboles mathématiques
         r"[≤≥≠∈∉∞]",
 
+        # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
     ]
 
@@ -2394,8 +2405,9 @@ def verifier_notation_maths(texte):
 
             break
 
-    return len(erreurs) == 0, erreurs
+    # 4. Validation finale
 
+    return len(erreurs) == 0, erreurs
 
 
 
@@ -2789,8 +2801,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
     if not texte_sujet or not texte_sujet.strip():
         return False, ["Le sujet est vide."]
 
-    x = sp.Symbol("x")
-
+    # Recherche des fonctions et de leurs dérivées annoncées
     motif_fonction = re.compile(
         r"\b([fgh])\(x\)\s*=\s*\$?([^$\n]+)\$?",
         re.IGNORECASE
@@ -2804,107 +2815,36 @@ def verifier_derives_sujet_sympy(texte_sujet):
     fonctions = {}
     derivees = {}
 
-    def extraire_groupe(expression, position):
-        if position >= len(expression) or expression[position] != "{":
-            raise ValueError("Accolade ouvrante manquante.")
-
-        profondeur = 0
-
-        for i in range(position, len(expression)):
-            if expression[i] == "{":
-                profondeur += 1
-            elif expression[i] == "}":
-                profondeur -= 1
-
-                if profondeur == 0:
-                    return expression[position + 1:i], i + 1
-
-        raise ValueError("Accolade fermante manquante.")
-
-    def convertir_fractions(expression):
-        expression = expression.strip()
-
-        motif = re.search(
-            r"\\(?:dfrac|tfrac|frac)\s*\{",
-            expression
-        )
-
-        while motif:
-            debut = motif.start()
-            position = motif.end() - 1
-
-            numerateur, fin_num = extraire_groupe(
-                expression, position
-            )
-
-            while fin_num < len(expression) and expression[fin_num].isspace():
-                fin_num += 1
-
-            denominateur, fin_den = extraire_groupe(
-                expression, fin_num
-            )
-
-            num = convertir_fractions(numerateur)
-            den = convertir_fractions(denominateur)
-
-            remplacement = f"(({num})/({den}))"
-
-            expression = (
-                expression[:debut]
-                + remplacement
-                + expression[fin_den:]
-            )
-
-            motif = re.search(
-                r"\\(?:dfrac|tfrac|frac)\s*\{",
-                expression
-            )
-
-        return expression
-
+   
+    
     def convertir_expression(expression):
-
         expression = expression.strip()
 
-        # Conversion des fractions LaTeX
-        expression = convertir_fractions(expression)
-
-        # Suppression des commandes de présentation
-        expression = expression.replace(r"\left", "")
-        expression = expression.replace(r"\right", "")
-        expression = expression.replace(r"\,", "")
-        expression = expression.replace(r"\;", "")
-        expression = expression.replace(r"\!", "")
-
-        # Fonctions mathématiques
+        # Conversions mathématiques
+        expression = expression.replace("^", "**")
         expression = expression.replace(r"\ln", "log")
-        expression = expression.replace(r"\log", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
-
-        # Opérations
         expression = expression.replace(r"\cdot", "*")
         expression = expression.replace(r"\times", "*")
-        expression = expression.replace("^", "**")
-
-        # Autres notations
-        expression = expression.replace(r"\pi", "pi")
+        expression = expression.replace(r"\left", "")
+        expression = expression.replace(r"\right", "")
         expression = expression.replace("{", "(")
         expression = expression.replace("}", ")")
 
         from sympy.parsing.sympy_parser import (
-           parse_expr,
-           standard_transformations,
-           implicit_multiplication,
-           convert_xor
+            parse_expr,
+            standard_transformations,
+            implicit_multiplication_application,
+            convert_xor
         )
 
         transformations = standard_transformations + (
-            implicit_multiplication,
+            implicit_multiplication_application,
             convert_xor
-       )       
+        )
 
-
+        x = sp.Symbol("x")
 
         return parse_expr(
             expression,
@@ -2912,7 +2852,6 @@ def verifier_derives_sujet_sympy(texte_sujet):
                 "x": x,
                 "e": sp.E,
                 "E": sp.E,
-                "pi": sp.pi,
                 "log": sp.log,
                 "ln": sp.log,
                 "sqrt": sp.sqrt,
@@ -2921,29 +2860,26 @@ def verifier_derives_sujet_sympy(texte_sujet):
             transformations=transformations
         )
 
-    # Analyse des fonctions
+
     for nom, expression in motif_fonction.findall(texte_sujet):
         try:
             fonctions[nom.lower()] = convertir_expression(expression)
-
         except Exception:
             erreurs.append(
                 f"Fonction {nom}(x) impossible à analyser : "
                 f"{expression.strip()}"
             )
 
-    # Analyse des dérivées annoncées
     for nom, expression in motif_derivee.findall(texte_sujet):
         try:
             derivees[nom.lower()] = convertir_expression(expression)
-
         except Exception:
             erreurs.append(
                 f"Dérivée de {nom}(x) impossible à analyser : "
                 f"{expression.strip()}"
             )
 
-    # Comparaison avec les dérivées réelles
+    # Comparaison entre la dérivée annoncée et la dérivée réelle
     for nom, derivee_annoncee in derivees.items():
 
         if nom not in fonctions:
@@ -2953,32 +2889,24 @@ def verifier_derives_sujet_sympy(texte_sujet):
             )
             continue
 
-        try:
-            derivee_reelle = sp.diff(
-                fonctions[nom],
-                x
-            )
+        derivee_reelle = sp.diff(
+            fonctions[nom],
+            sp.Symbol("x")
+        )
 
-            difference = sp.simplify(
-                derivee_reelle - derivee_annoncee
-            )
+        difference = sp.simplify(
+            derivee_reelle - derivee_annoncee
+        )
 
-            if difference != 0:
-                erreurs.append(
-                    f"Dérivée incorrecte pour {nom}(x). "
-                    f"Dérivée annoncée : {derivee_annoncee}. "
-                    f"Dérivée calculée : {derivee_reelle}."
-                )
-
-        except Exception as erreur:
+        if difference != 0:
             erreurs.append(
-                f"Impossible de vérifier la dérivée de {nom}(x) : "
-                f"{erreur}"
+                f"Dérivée incorrecte pour {nom}(x). "
+                f"Dérivée annoncée : {derivee_annoncee}. "
+                f"La comparaison avec la fonction de départ "
+                "n'est pas satisfaisante."
             )
 
     return len(erreurs) == 0, erreurs
-
-
 
 def afficher_generateur_sujet():
 
@@ -3044,8 +2972,9 @@ def afficher_generateur_sujet():
 
         generer = st.form_submit_button(
             "🚀 Générer mon sujet",
-            use_container_width=Tr
+            use_container_width=True
         )
+
     
         # ------------------------------------------------
         # GÉNÉRATION DU SUJET
