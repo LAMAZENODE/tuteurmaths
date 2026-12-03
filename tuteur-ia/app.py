@@ -1221,33 +1221,33 @@ class FigureGeometrique(Flowable):
         largeur = max(max_x - min_x, 1)
         hauteur = max(max_y - min_y, 1)
 
-          
-            echelle = min(
-                350 / largeur,
-                145 / hauteur
+        echelle = min(
+            350 / largeur,
+            145 / hauteur
+        )
+
+        def position(nom):
+            x, y = points[nom]
+
+            if donnees.get("type") == "points_alignes":
+                y = min_y
+
+            return (
+                45 + (x - min_x) * echelle,
+                25 + (y - min_y) * echelle
             )
-            def position(nom):
-                x, y = points[nom]
 
-               if donnees.get("type") == "points_alignes":
-                    y = min_y
+        c.setStrokeColorRGB(0.08, 0.20, 0.38)
+        c.setLineWidth(1.5)
 
-                return (
-                    45 + (x - min_x) * echelle,
-                    25 + (y - min_y) * echelle
-                )
+        type_figure = donnees.get("type", "")
+        noms = list(points.keys())
 
-            c.setStrokeColorRGB(0.08, 0.20, 0.38)
-            c.setLineWidth(1.5)
-            type_figure = donnees.get("type", "")
-
-            noms = list(points.keys())
-
-            # Triangle ou triangle rectangle
-            if type_figure in (
-                "triangle",
-                "triangle_rectangle"
-            ) and len(noms) == 3:
+        # Triangle ou triangle rectangle
+        if type_figure in (
+            "triangle",
+            "triangle_rectangle"
+        ) and len(noms) == 3:
 
             A, B, C = [position(n) for n in noms]
 
@@ -1255,7 +1255,6 @@ class FigureGeometrique(Flowable):
             c.line(*B, *C)
             c.line(*C, *A)
 
-              
             angle = donnees.get("angle_droit")
 
             if angle in points:
@@ -1276,23 +1275,25 @@ class FigureGeometrique(Flowable):
                     dy = p[1] - y
                     longueur = math.hypot(dx, dy)
 
+                    if longueur == 0:
+                        return (0, 0)
+
                     return (
                         dx / longueur * 10,
                         dy / longueur * 10
                     )
 
                 u = vecteur(p1)
-                v = vecteur(p2)                           
-                
-                    q1 = (x + u[0], y + u[1])
-                    q2 = (
-                        q1[0] + v[0],
-                        q1[1] + v[1]
-                    )
-                    q3 = (x + v[0], y + v[1])
+                v = vecteur(p2)
 
-                    c.line(*q1, *q2)
-                    c.line(*q2, *q3)
+                q1 = (x + u[0], y + u[1])
+                q2 = (q1[0] + v[0], q1[1] + v[1])
+                q3 = (x + v[0], y + v[1])
+
+                c.line(*q1, *q2)
+                c.line(*q2, *q3)          
+          
+        
 
             # Carré, rectangle ou quadrilatère
             elif type_figure in (
