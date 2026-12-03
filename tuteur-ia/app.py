@@ -2215,6 +2215,7 @@ class FigureGeometrique(Flowable):
             )
         )
 
+   
     # ------------------------------------------------
     # GÉNÉRATION FINALE
     # ------------------------------------------------
@@ -2227,7 +2228,8 @@ class FigureGeometrique(Flowable):
 
     buffer.seek(0)
 
-   return buffer
+    return buffer
+    
 
   
 def verifier_sympy_disponible():
