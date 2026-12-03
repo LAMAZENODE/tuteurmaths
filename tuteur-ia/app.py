@@ -1255,34 +1255,35 @@ class FigureGeometrique(Flowable):
             c.line(*B, *C)
             c.line(*C, *A)
 
-                angle = donnees.get("angle_droit")
+              
+            angle = donnees.get("angle_droit")
 
-                if angle in points:
+            if angle in points:
 
-                    x, y = position(angle)
+                x, y = position(angle)
 
-                    autres = [
-                        n for n in noms if n != angle
-                    ]
+                autres = [
+                    n for n in noms if n != angle
+                ]
 
-                    p1 = position(autres[0])
-                    p2 = position(autres[1])
+                p1 = position(autres[0])
+                p2 = position(autres[1])
 
-                    import math
+                import math
 
-                    def vecteur(p):
-                        dx = p[0] - x
-                        dy = p[1] - y
-                        longueur = math.hypot(dx, dy)
+                def vecteur(p):
+                    dx = p[0] - x
+                    dy = p[1] - y
+                    longueur = math.hypot(dx, dy)
 
-              return (
-                            dx / longueur * 10,
-                            dy / longueur * 10
-                        )
+                    return (
+                        dx / longueur * 10,
+                        dy / longueur * 10
+                    )
 
-                    u = vecteur(p1)
-                    v = vecteur(p2)
-
+                u = vecteur(p1)
+                v = vecteur(p2)                           
+                
                     q1 = (x + u[0], y + u[1])
                     q2 = (
                         q1[0] + v[0],
