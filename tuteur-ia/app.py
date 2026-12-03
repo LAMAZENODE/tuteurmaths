@@ -1187,7 +1187,7 @@ def convertir_latex_pdf(texte):
         texte = texte.replace(r"\,", " ")
         texte = texte.replace(r"\;", " ")
 
-        return texte
+    return texte
 
 
 
@@ -1211,15 +1211,15 @@ class FigureGeometrique(Flowable):
         if not points:
             return
 
-            # Mise à l'échelle des coordonnées
-            xs = [p[0] for p in points.values()]
-            ys = [p[1] for p in points.values()]
+        # Mise à l'échelle des coordonnées
+        xs = [p[0] for p in points.values()]
+        ys = [p[1] for p in points.values()]
 
-            min_x, max_x = min(xs), max(xs)
-            min_y, max_y = min(ys), max(ys)
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
 
-            largeur = max(max_x - min_x, 1)
-            hauteur = max(max_y - min_y, 1)
+        largeur = max(max_x - min_x, 1)
+        hauteur = max(max_y - min_y, 1)
 
           
             echelle = min(
