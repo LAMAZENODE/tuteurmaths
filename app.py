@@ -2362,10 +2362,10 @@ def verifier_notation_maths(texte):
     motifs_formules = [
 
         # Fonctions mathématiques
-        r"\b(?:ln|log|exp|sqrt)\s*\(\s*[A-Za-z0-9]",
+        r"(?<![\w$\\])(?:ln|log|exp|sqrt)\s*\(\s*[A-Za-z0-9]",
 
         # Définition d'une fonction
-        r"\b[fgh]\s*\(\s*x\s*\)\s*=",
+        r"(?<![\w$\\])[fgh]\s*\(\s*x\s*\)\s*=",
 
         # Dérivées
         r"\b[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
@@ -2374,8 +2374,7 @@ def verifier_notation_maths(texte):
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
         # Expressions algébriques avec opérateurs
-        r"(?<!\w)[A-Za-z]\w*\s*[+*/^=<>]\s*(?:\d|[A-Za-z(])",
-
+        r"(?<!\w)[A-Za-z]\w*\s*[+*^=<>]\s*(?:\d|[A-Za-z(])",
         # Expressions avec soustraction et chiffre
         r"(?<!\w)[A-Za-z]\w*\s*-\s*\d",
 
@@ -4013,3 +4012,5 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
+
+
