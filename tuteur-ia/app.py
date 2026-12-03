@@ -21,12 +21,12 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 def generer_pdf_sujet(texte_sujet):
 
-# Cookie manager (optionnel)
- try:
-    import extra_streamlit_components as stx
-    COOKIES_DISPONIBLES = True
- except ImportError:
-    COOKIES_DISPONIBLES = False
+    # Cookie manager (optionnel)
+    try:
+       import extra_streamlit_components as stx
+       COOKIES_DISPONIBLES = True
+   except ImportError:
+       COOKIES_DISPONIBLES = False
 
 # ============================================================
 # TRADUCTIONS DE SECOURS
