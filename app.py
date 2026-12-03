@@ -2,6 +2,7 @@ import urllib.parse
 import streamlit as st
 from google import genai
 from google.genai import types
+
 import json
 import re
 import stripe
@@ -2361,19 +2362,22 @@ def verifier_notation_maths(texte):
     motifs_formules = [
 
         # Fonctions mathématiques
-        r"\b(?:ln|log|exp|sqrt)\s*\(",
+        r"\b(?:ln|log|exp|sqrt)\s*\(\s*[A-Za-z0-9]",
 
         # Définition d'une fonction
         r"\b[fgh]\s*\(\s*x\s*\)\s*=",
 
         # Dérivées
-        r"\b[fgh](?:['′])\s*\(\s*x\s*\)\s*=",
+        r"\b[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
 
         # Calculs numériques
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
-        # Expressions algébriques
-        r"(?<!\w)[A-Za-z](?:_\w+)?\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
+        # Expressions algébriques avec opérateurs
+        r"(?<!\w)[A-Za-z]\w*\s*[+*/^=<>]\s*(?:\d|[A-Za-z(])",
+
+        # Expressions avec soustraction et chiffre
+        r"(?<!\w)[A-Za-z]\w*\s*-\s*\d",
 
         # Exposants Unicode
         r"\b[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
@@ -2386,7 +2390,8 @@ def verifier_notation_maths(texte):
 
         # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
-    ]
+    ]   
+    
 
     for motif in motifs_formules:
 
@@ -2825,6 +2830,13 @@ def verifier_derives_sujet_sympy(texte_sujet):
         expression = expression.replace(r"\ln", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
+        # Conversion des fractions LaTeX
+        expression = re.sub(
+            r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}",
+            r"((\1)/(\2))",
+            expression
+        )             
+        
         expression = expression.replace(r"\cdot", "*")
         expression = expression.replace(r"\times", "*")
         expression = expression.replace(r"\left", "")
@@ -2978,6 +2990,8 @@ def afficher_generateur_sujet():
     
         # ------------------------------------------------
         # GÉNÉRATION DU SUJET
+
+        
         # ------------------------------------------------
 
         if generer:
