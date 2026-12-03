@@ -2222,18 +2222,16 @@ class FigureGeometrique(Flowable):
     # GÉNÉRATION FINALE
     # ------------------------------------------------
 
-    doc.build(
-        story,
-        onFirstPage=pied_de_page,
-        onLaterPages=pied_de_page
-    )
+     doc.build(
+         story,
+         onFirstPage=pied_de_page,
+         onLaterPages=pied_de_page
+     )
 
-    buffer.seek(0)
+     buffer.seek(0)
 
-    return buffer
+     return buffer
     
-
-  
 def verifier_sympy_disponible():
     """
     Vérifie que SymPy est correctement installé
