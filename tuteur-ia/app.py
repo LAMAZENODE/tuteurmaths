@@ -2374,8 +2374,7 @@ def verifier_notation_maths(texte):
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
         # Expressions algébriques avec opérateurs
-        r"(?<!\w)[A-Za-z]\w*\s*[+*/^=<>]\s*(?:\d|[A-Za-z(])",
-
+        r"(?<!\w)[A-Za-z]\w*\s*[+*^=<>]\s*(?:\d|[A-Za-z(])",
         # Expressions avec soustraction et chiffre
         r"(?<!\w)[A-Za-z]\w*\s*-\s*\d",
 
