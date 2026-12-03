@@ -2371,9 +2371,9 @@ def verifier_notation_maths(texte):
 
         # Calculs numériques
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
-
         # Expressions algébriques
-        r"(?<!\w)[A-Za-z](?:_\w+)?\s*[+\-*/^=<>]\s*(?:\d|[A-Za-z(])",
+        r"(?<!\w)[A-Za-z]\w*(?:_\w+)?\s*[+*/^=<>]\s*(?:\d|[A-Za-z(])|(?<!\w)[A-Za-z]\w*\s*-\s*\d",
+   
 
         # Exposants Unicode
         r"\b[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
