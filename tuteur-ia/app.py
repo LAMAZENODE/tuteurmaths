@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai
 from google.genai import types
 import json
-import re
+import r
 import stripe
 
 import io
@@ -2825,6 +2825,13 @@ def verifier_derives_sujet_sympy(texte_sujet):
         expression = expression.replace(r"\ln", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
+        # Conversion des fractions LaTeX
+        expression = re.sub(
+            r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}",
+            r"((\1)/(\2))",
+            expression
+        )             
+        
         expression = expression.replace(r"\cdot", "*")
         expression = expression.replace(r"\times", "*")
         expression = expression.replace(r"\left", "")
