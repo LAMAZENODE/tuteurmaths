@@ -1229,7 +1229,7 @@ class FigureGeometrique(Flowable):
             def position(nom):
                 x, y = points[nom]
 
-                if donnees.get("type") == "points_alignes":
+               if donnees.get("type") == "points_alignes":
                     y = min_y
 
                 return (
@@ -1275,7 +1275,7 @@ class FigureGeometrique(Flowable):
                         dy = p[1] - y
                         longueur = math.hypot(dx, dy)
 
-                        return (
+              return (
                             dx / longueur * 10,
                             dy / longueur * 10
                         )
