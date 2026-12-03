@@ -3046,7 +3046,7 @@ def afficher_generateur_sujet():
         generer = st.form_submit_button(
             "🚀 Générer mon sujet",
             use_container_width=Tr
-
+        )
     
         # ------------------------------------------------
         # GÉNÉRATION DU SUJET
