@@ -2228,7 +2228,7 @@ class FigureGeometrique(Flowable):
 
     buffer.seek(0)
 
- return buffer
+    return buffer
     
 
   
