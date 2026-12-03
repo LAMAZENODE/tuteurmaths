@@ -2363,17 +2363,21 @@ def verifier_notation_maths(texte):
 
         # Fonctions mathématiques
         r"\b(?:ln|log|exp|sqrt)\s*\(\s*[A-Za-z0-9]",
+
         # Définition d'une fonction
         r"\b[fgh]\s*\(\s*x\s*\)\s*=",
 
         # Dérivées
-        r"\b[fgh](?:['′])\s*\(\s*x\s*\)\s*=",
+        r"\b[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
 
         # Calculs numériques
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
-        # Expressions algébriques
-        r"(?<!\w)[A-Za-z]\w*(?:_\w+)?\s*[+*/^=<>]\s*(?:\d|[A-Za-z(])|(?<!\w)[A-Za-z]\w*\s*-\s*\d",
-   
+
+        # Expressions algébriques avec opérateurs
+        r"(?<!\w)[A-Za-z]\w*\s*[+*/^=<>]\s*(?:\d|[A-Za-z(])",
+
+        # Expressions avec soustraction et chiffre
+        r"(?<!\w)[A-Za-z]\w*\s*-\s*\d",
 
         # Exposants Unicode
         r"\b[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
@@ -2386,7 +2390,8 @@ def verifier_notation_maths(texte):
 
         # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
-    ]
+    ]   
+    
 
     for motif in motifs_formules:
 
