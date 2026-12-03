@@ -1249,11 +1249,11 @@ class FigureGeometrique(Flowable):
                 "triangle_rectangle"
             ) and len(noms) == 3:
 
-                A, B, C = [position(n) for n in noms]
+            A, B, C = [position(n) for n in noms]
 
-                c.line(*A, *B)
-                c.line(*B, *C)
-                c.line(*C, *A)
+            c.line(*A, *B)
+            c.line(*B, *C)
+            c.line(*C, *A)
 
                 angle = donnees.get("angle_droit")
 
@@ -3043,8 +3043,7 @@ def afficher_generateur_sujet():
 
         generer = st.form_submit_button(
             "🚀 Générer mon sujet",
-            use_container_width=True
-        )
+            use_container_width=Tr
 
     
         # ------------------------------------------------
