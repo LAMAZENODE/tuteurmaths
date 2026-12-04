@@ -1711,6 +1711,8 @@ def generer_pdf_sujet(texte_sujet):
         r"\setminus": "\\",
 
         # COMPARAISONS
+        r"\leqslant": "≤",
+        r"\geqslant": "≥",
         r"\leq": "≤",
         r"\le": "≤",
         r"\geq": "≥",
@@ -1735,7 +1737,8 @@ def generer_pdf_sujet(texte_sujet):
         # INFINI ET LIMITES
         r"+\infty": "+∞",
         r"-\infty": "−∞",
-        r"\infty": "infini",
+        r"\infty": "∞",
+        r"\in": "∈",
         r"\lim": "lim",
         r"\to": "→",
         r"\rightarrow": "→",
