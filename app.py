@@ -2368,18 +2368,19 @@ def verifier_notation_maths(texte):
         r"(?<![\w$\\])[fgh]\s*\(\s*x\s*\)\s*=",
 
         # Dérivées
-        r"\b[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
+        r"(?<![\w$\\])[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
 
         # Calculs numériques
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
         # Expressions algébriques avec opérateurs
-        r"(?<!\w)[A-Za-z]\w*\s*[+*^=<>]\s*(?:\d|[A-Za-z(])",
+        r"(?<![\w$])[A-Za-z]\s*[+*^=<>]\s*(?:\d|[A-Za-z(])",
+
         # Expressions avec soustraction et chiffre
-        r"(?<!\w)[A-Za-z]\w*\s*-\s*\d",
+        r"(?<![\w$])[A-Za-z]\s*-\s*\d",
 
         # Exposants Unicode
-        r"\b[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
+        r"(?<![\w$])[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
 
         # Ensembles numériques
         r"[ℝℕℤℚ]",
@@ -2389,8 +2390,7 @@ def verifier_notation_maths(texte):
 
         # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
-    ]   
-    
+    ]
 
     for motif in motifs_formules:
 
@@ -2409,6 +2409,7 @@ def verifier_notation_maths(texte):
 
             break
 
+   
     # 4. Validation finale
 
     return len(erreurs) == 0, erreurs
@@ -4012,5 +4013,4 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
 
