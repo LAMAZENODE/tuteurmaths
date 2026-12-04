@@ -1144,7 +1144,7 @@ def generer_pdf_sujet(texte_sujet):
         # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
 
     import re
-
+    
     def convertir_latex_pdf(texte):
 
         texte = texte.replace(r"\sqrt{", "√(")
@@ -1153,16 +1153,31 @@ def generer_pdf_sujet(texte_sujet):
         texte = texte.replace(r"\infty", "∞")
         texte = texte.replace(r"\neq", "≠")
         texte = texte.replace(r"\leq", "≤")
+        texte = texte.replace(r"\le", "≤")
         texte = texte.replace(r"\geq", "≥")
+        texte = texte.replace(r"\ge", "≥")
         texte = texte.replace(r"\pi", "π")
+        texte = texte.replace(r"\ln", "ln")
+        texte = texte.replace(r"\log", "log")
+        texte = texte.replace(r"\to", "→")
+        texte = texte.replace(r"\rightarrow", "→")
+        texte = texte.replace(r"\mathbb{R}", "ℝ")
+        texte = texte.replace(r"\mathbb{N}", "ℕ")
+        texte = texte.replace(r"\mathbb{Z}", "ℤ")
+        texte = texte.replace(r"\mathbb{Q}", "ℚ")
 
         texte = re.sub(
-            r"\^\{([^{}]+)\}",
-            r"^(\1)",
-            texte
-        )
+             r"\^\{([^{}]+)\}",
+             r"^(\1)",
+             texte
+       )
+
+        texte = re.sub(r"\\lim\b", "lim", texte)
+        texte = re.sub(r"\\left|\\right", "", texte)
 
         return texte
+
+
 
 
     # ------------------------------------------------
@@ -4013,4 +4028,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
