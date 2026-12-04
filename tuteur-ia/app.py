@@ -1172,10 +1172,10 @@ def generer_pdf_sujet(texte_sujet):
              texte
        )
 
-       texte = re.sub(r"\\lim\b", "lim", texte)
-       texte = re.sub(r"\\left|\\right", "", texte)
+        texte = re.sub(r"\\lim\b", "lim", texte)
+        texte = re.sub(r"\\left|\\right", "", texte)
 
-       return texte
+        return texte
 
 
 
