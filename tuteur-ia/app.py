@@ -3666,7 +3666,10 @@ par une autre fonction de l'application.
         st.markdown("---")
         st.markdown("### 📄 Sujet d'évaluation")
 
-        st.markdown(st.session_state.sujet_genere)
+        st.markdown(
+           st.session_state.sujet_genere,
+           unsafe_allow_html=False
+       )
 
         pdf_sujet = generer_pdf_sujet(
             st.session_state.sujet_genere
