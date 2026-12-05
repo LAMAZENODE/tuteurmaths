@@ -2867,7 +2867,25 @@ def verifier_derives_sujet_sympy(texte_sujet):
         expression = expression.strip()
 
         # Conversions mathématiques
-        expression = expression.replace("^", "**")
+        # Conversions mathématiques
+expression = expression.strip()
+
+# Conversion des puissances
+expression = expression.replace("^", "**")
+
+# Conversion des nombres décimaux français
+expression = re.sub(
+    r"(?<![\w.])(\d+),(\d+)",
+    r"\1.\2",
+    expression
+)
+
+# Conversion de la multiplication implicite avec e
+expression = re.sub(
+    r"(?<![\w.])(\d+)e\b",
+    r"\1*E",
+    expression
+)
         expression = expression.replace(r"\ln", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
