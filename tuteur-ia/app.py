@@ -1898,7 +1898,7 @@ def generer_pdf_sujet(texte_sujet):
 
             return "^(" + contenu + ")"
 
-        texte = re.sub(
+       texte = re.sub(
             r"\^\{([^{}]+)\}",
             convertir_exposant,
             texte
