@@ -1152,6 +1152,7 @@ def generer_pdf_sujet(texte_sujet):
         texte = texte.replace(r"\cdot", "·")
         texte = texte.replace(r"\infty", "∞")
         texte = texte.replace(r"\neq", "≠")
+        texte = texte.replace(r"\leqslant", "≤")
         texte = texte.replace(r"\leq", "≤")
         texte = texte.replace(r"\le", "≤")
         texte = texte.replace(r"\geq", "≥")
