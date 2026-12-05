@@ -2835,15 +2835,15 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
     # Recherche des fonctions et de leurs dérivées annoncées
     motif_fonction = re.compile(
-        r"\b([fgh])\(x\)\s*=\s*\$?([^$\n]+)\$?",
+        r"\$([fgh])\(x\)\s*=\s*(.*?)\$",
         re.IGNORECASE
-    )
+)
 
     motif_derivee = re.compile(
-        r"\b([fgh])['′]\(x\)\s*=\s*\$?([^$\n]+)\$?",
+        r"\$([fgh])['′]\(x\)\s*=\s*(.*?)\$",
         re.IGNORECASE
-    )
-
+)
+    
     fonctions = {}
     derivees = {}
 
@@ -2917,6 +2917,9 @@ def verifier_derives_sujet_sympy(texte_sujet):
                 f"Dérivée de {nom}(x) impossible à analyser : "
                 f"{expression.strip()}"
             )
+    print("FONCTIONS EXTRAITES :", fonctions)
+    print("DÉRIVÉES EXTRAITES :", derivees)
+    print("ERREURS D'ANALYSE :", erreurs)     
 
     # Comparaison entre la dérivée annoncée et la dérivée réelle
     for nom, derivee_annoncee in derivees.items():
