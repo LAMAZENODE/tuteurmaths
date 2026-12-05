@@ -1712,6 +1712,7 @@ def generer_pdf_sujet(texte_sujet):
         r"\setminus": "\\",
 
         # COMPARAISONS
+        r"\leqslant": "≤",
         r"\leq": "≤",
         r"\le": "≤",
         r"\geq": "≥",
@@ -3065,6 +3066,13 @@ IMPORTANT — NOTATION MATHÉMATIQUE :
 Toutes les expressions mathématiques doivent être écrites
 en LaTeX et encadrées par $...$.
 
+RÈGLE STRICTE DE NOTATION LaTeX :
+- Utiliser exclusivement un seul délimiteur $ avant et après chaque formule.
+- Ne jamais utiliser $$ ... $$.
+- Ne jamais utiliser \(...\) ou \[...\].
+- Ne jamais écrire une expression mathématique hors des délimiteurs $...$.
+- Toutes les puissances, fractions, dérivées et expressions mathématiques doivent respecter cette règle.
+
 
 
 
@@ -4042,5 +4050,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
-
