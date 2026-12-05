@@ -2862,40 +2862,38 @@ def verifier_derives_sujet_sympy(texte_sujet):
     derivees = {}
 
    
-    
+   
     def convertir_expression(expression):
         expression = expression.strip()
 
         # Conversions mathématiques
-        # Conversions mathématiques
-expression = expression.strip()
+        expression = expression.replace("^", "**")
 
-# Conversion des puissances
-expression = expression.replace("^", "**")
+        # Conversion des nombres décimaux français
+        expression = re.sub(
+            r"(?<![\w.])(\d+),(\d+)",
+            r"\1.\2",
+            expression
+        )
 
-# Conversion des nombres décimaux français
-expression = re.sub(
-    r"(?<![\w.])(\d+),(\d+)",
-    r"\1.\2",
-    expression
-)
+        # Conversion de la multiplication par e
+        expression = re.sub(
+            r"(?<![\w.])(\d+)e\b",
+            r"\1*E",
+            expression
+        )
 
-# Conversion de la multiplication implicite avec e
-expression = re.sub(
-    r"(?<![\w.])(\d+)e\b",
-    r"\1*E",
-    expression
-)
         expression = expression.replace(r"\ln", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
+
         # Conversion des fractions LaTeX
         expression = re.sub(
             r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}",
             r"((\1)/(\2))",
             expression
-        )             
-        
+        )
+
         expression = expression.replace(r"\cdot", "*")
         expression = expression.replace(r"\times", "*")
         expression = expression.replace(r"\left", "")
@@ -2930,7 +2928,8 @@ expression = re.sub(
             },
             transformations=transformations
         )
-
+ 
+   
 
     for nom, expression in motif_fonction.findall(texte_sujet):
         try:
