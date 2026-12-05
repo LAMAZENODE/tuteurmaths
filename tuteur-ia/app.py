@@ -727,14 +727,13 @@ else:
         style_footer
     ))
 
-    doc.build(histoire)
-    buffer.seek(0)
-    return buffer
+     doc.build(histoire)
+     buffer.seek(0)
+     return buffer
 
 # ============================================================
 # MODÈLES DISPONIBLES (fallback)
 # ============================================================
-
 MODELES_DISPONIBLES = [
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
@@ -1131,7 +1130,6 @@ def afficher_erreur_ia(api_error):
 # ============================================================
 # GÉNÉRATEUR DE SUJETS D'ÉVALUATION ET DE CONCOURS
 # ============================================================
-
 
 
 
