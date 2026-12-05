@@ -1885,9 +1885,9 @@ def generer_pdf_sujet(texte_sujet):
     # COMMANDES LATEX DE PRESENTATION
     # --------------------------------------------
 
-           exposants = str.maketrans(
-            "0123456789+-",
-            "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻"
+         exposants = str.maketrans(
+             "0123456789+-",
+             "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻"
         )
 
         def convertir_exposant(match):
