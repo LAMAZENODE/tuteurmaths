@@ -2257,14 +2257,16 @@ def verifier_notation_maths(texte):
     if not texte or not texte.strip():
         return False, ["Le sujet est vide."]
 
-    # 1. Refuser les délimiteurs alternatifs
+    # 1. Refuser les délimiteurs alternatifs non échappés
 
-    if re.search(r"(?<!\\)\$\$|\\(?:\[|\]|\(|\))", texte):
+    if re.search(
+        r"(?<!\\)\$\$|(?<!\\)\\(?:\[|\]|\(|\))",
+        texte
+    ):
         erreurs.append(
             "Délimiteur interdit : seules les formules "
             "encadrées par $...$ sont autorisées."
         )
-
     # 2. Identifier les formules LaTeX
 
     segments_math = []
