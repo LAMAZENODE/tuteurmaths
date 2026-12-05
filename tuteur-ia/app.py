@@ -1885,28 +1885,28 @@ def generer_pdf_sujet(texte_sujet):
     # COMMANDES LATEX DE PRESENTATION
     # --------------------------------------------
 
-         exposants = str.maketrans(
-             "0123456789+-",
-             "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻"
-        )
+    exposants = str.maketrans(
+        "0123456789+-",
+        "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻"
+    )
 
-        def convertir_exposant(match):
-            contenu = match.group(1)
+    def convertir_exposant(match):
+        contenu = match.group(1)
 
-            if all(c in "0123456789+-" for c in contenu):
-                return contenu.translate(exposants)
+        if all(c in "0123456789+-" for c in contenu):
+            return contenu.translate(exposants)
 
-            return "^(" + contenu + ")"
+        return "^(" + contenu + ")"
 
-       texte = re.sub(
-            r"\^\{([^{}]+)\}",
-            convertir_exposant,
-            texte
-        ) 
+    texte = re.sub(
+        r"\^\{([^{}]+)\}",
+        convertir_exposant,
+        texte
+    )
 
     texte = re.sub(r"\\(?:left|right)", "", texte)
     texte = re.sub(r"\\[()\[\]]", "", texte)
-    texte = texte.replace("$", "")
+    texte = texte.replace("$", "") 
 
     # --------------------------------------------
     # REMPLACEMENT DES SYMBOLES
