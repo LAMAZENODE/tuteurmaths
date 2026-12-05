@@ -727,9 +727,9 @@ else:
         style_footer
     ))
 
-     doc.build(histoire)
-     buffer.seek(0)
-     return buffer
+    doc.build(histoire)
+    buffer.seek(0)
+    return buffer
 
 # ============================================================
 # MODÈLES DISPONIBLES (fallback)
