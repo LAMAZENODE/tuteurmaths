@@ -2136,7 +2136,7 @@ def generer_pdf_sujet(texte_sujet):
         # INFORMATIONS DE L'ÉVALUATION
         # --------------------------------------------
 
-       if re.match(
+        if re.match(
             r"^(Nom|Prénom|Nom et prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)",
             ligne,
             re.IGNORECASE
