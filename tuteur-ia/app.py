@@ -2291,14 +2291,29 @@ def verifier_notation_maths(texte):
         if nb_antislash % 2 == 1:
             continue
 
-        # Ignorer les doubles dollars
+        # Traiter les doubles dollars comme des délimiteurs
+        # pour extraire leur contenu, tout en les refusant.
 
-        if (
-            (i > 0 and texte[i - 1] == "$")
-            or (i + 1 < len(texte) and texte[i + 1] == "$")
-        ):
-            continue
+ if (
+    (i > 0 and texte[i - 1] == "$")
+    or (i + 1 < len(texte) and texte[i + 1] == "$")
+    ):
+    if ouverture is None:
+        texte_hors_latex.append(texte[position:i])
+        ouverture = True
+        debut = i + 1
+        position = i + 1
 
+    else:
+        formule = texte[debut:i].strip()
+
+        segments_math.append((debut - 1, i + 1))
+
+        position = i + 1
+        ouverture = None
+        debut = None
+
+    continue  
         if ouverture is None:
 
             texte_hors_latex.append(
