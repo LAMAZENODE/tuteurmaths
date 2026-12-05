@@ -2917,6 +2917,9 @@ def verifier_derives_sujet_sympy(texte_sujet):
                 f"Dérivée de {nom}(x) impossible à analyser : "
                 f"{expression.strip()}"
             )
+    print("FONCTIONS EXTRAITES :", fonctions)
+    print("DÉRIVÉES EXTRAITES :", derivees)
+    print("ERREURS D'ANALYSE :", erreurs)     
 
     # Comparaison entre la dérivée annoncée et la dérivée réelle
     for nom, derivee_annoncee in derivees.items():
