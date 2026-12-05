@@ -487,6 +487,7 @@ def generer_pdf(texte_correction, enonce_exercice):
     if est_arabe:
         chemin_police = os.path.join(
             os.path.dirname(os.path.abspath(__file__)),
+            
             "NotoNaskhArabic-Regular.ttf"
         )
         if os.path.exists(chemin_police):
@@ -1737,7 +1738,7 @@ def generer_pdf_sujet(texte_sujet):
         # INFINI ET LIMITES
         r"+\infty": "+∞",
         r"-\infty": "−∞",
-        r"\infty": "infini",
+        r"\infty": "∞",
         r"\lim": "lim",
         r"\to": "→",
         r"\rightarrow": "→",
@@ -1885,15 +1886,28 @@ def generer_pdf_sujet(texte_sujet):
     # COMMANDES LATEX DE PRESENTATION
     # --------------------------------------------
 
+    exposants = str.maketrans(
+        "0123456789+-",
+        "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻"
+    )
+
+    def convertir_exposant(match):
+        contenu = match.group(1)
+
+        if all(c in "0123456789+-" for c in contenu):
+            return contenu.translate(exposants)
+
+        return "^(" + contenu + ")"
+
     texte = re.sub(
-        r"\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}",
-        r"\1",
+        r"\^\{([^{}]+)\}",
+        convertir_exposant,
         texte
     )
 
     texte = re.sub(r"\\(?:left|right)", "", texte)
     texte = re.sub(r"\\[()\[\]]", "", texte)
-    texte = texte.replace("$", "")
+    texte = texte.replace("$", "") 
 
     # --------------------------------------------
     # REMPLACEMENT DES SYMBOLES
@@ -2252,12 +2266,8 @@ def verifier_sympy_disponible():
 
 def verifier_notation_maths(texte):
     """
-    Contrôle strict de la notation mathématique.
-
-    1. Refuse les délimiteurs alternatifs.
-    2. Vérifie les paires de $.
-    3. Vérifie les accolades dans les formules.
-    4. Détecte les expressions mathématiques hors LaTeX.
+    Vérification stricte de la notation mathématique.
+    Seules les formules encadrées par $...$ sont autorisées.
     """
 
     import re
@@ -2267,103 +2277,64 @@ def verifier_notation_maths(texte):
     if not texte or not texte.strip():
         return False, ["Le sujet est vide."]
 
-    # 1. Refuser les délimiteurs alternatifs non échappés
+    # 1. Détection des délimiteurs interdits
+    motifs_interdits = [
+        (r"(?<!\\)\$\$", "$$"),
+        (r"(?<!\\)\\\(", r"\("),
+        (r"(?<!\\)\\\)", r"\)"),
+        (r"(?<!\\)\\\[", r"\["),
+        (r"(?<!\\)\\\]", r"\]"),
+    ]
 
-    if re.search(
-        r"(?<!\\)\$\$|(?<!\\)\\(?:\[|\]|\(|\))",
-        texte
-    ):
-        erreurs.append(
-            "Délimiteur interdit : seules les formules "
-            "encadrées par $...$ sont autorisées."
-        )
+    for motif, nom in motifs_interdits:
+        if re.search(motif, texte):
+            erreurs.append(
+                f"Délimiteur interdit détecté : {nom}. "
+                "Utilisez uniquement $...$."
+            )
 
-def verifier_notation_maths(texte):
-    """
-    Contrôle strict de la notation mathématique.
+    if erreurs:
+        return False, erreurs
 
-    1. Refuse les délimiteurs alternatifs.
-    2. Vérifie les paires de $.
-    3. Vérifie les accolades dans les formules.
-    4. Détecte les expressions mathématiques hors LaTeX.
-    """
-
-    import re
-
-    erreurs = []
-
-    if not texte or not texte.strip():
-        return False, ["Le sujet est vide."]
-
-    # 1. Refuser les délimiteurs alternatifs
-
-    if re.search(
-        r"(?<!\\)\$\$|(?<!\\)\\(?:\[|\]|\(|\))",
-        texte
-    ):
-        erreurs.append(
-            "Délimiteur interdit : seules les formules "
-            "encadrées par $...$ sont autorisées."
-        )
-
-    # Normalisation temporaire des doubles dollars
-    # pour analyser leur contenu comme une formule.
-    # Ils restent interdits par le contrôle précédent.
-
-    texte_analyse = re.sub(
-        r"(?<!\\)\$\$(.*?)\$\$",
-        lambda m: "$" + m.group(1) + "$",
-        texte,
-        flags=re.DOTALL
-    )
-
-    # 2. Identifier les formules LaTeX
-
+    # 2. Repérage des formules encadrées par $
     segments_math = []
     texte_hors_latex = []
 
-    ouverture = None
-    debut = None
     position = 0
+    debut = None
 
-    for i, caractere in enumerate(texte_analyse):
+    for i, caractere in enumerate(texte):
 
         if caractere != "$":
             continue
 
+        # Ignorer les dollars échappés
         nb_antislash = 0
         j = i - 1
 
-        while j >= 0 and texte_analyse[j] == "\\":
+        while j >= 0 and texte[j] == "\\":
             nb_antislash += 1
             j -= 1
 
-        if nb_antislash % 2 == 1:
+        if nb_antislash % 2:
             continue
 
-        if ouverture is None:
-
-            texte_hors_latex.append(
-                texte_analyse[position:i]
-            )
-
-            ouverture = True
+        if debut is None:
+            texte_hors_latex.append(texte[position:i])
             debut = i
 
         else:
-
-            formule = texte_analyse[debut + 1:i].strip()
+            formule = texte[debut + 1:i].strip()
 
             if not formule:
-                erreurs.append(
-                    "Une formule LaTeX est vide."
-                )
+                erreurs.append("Une formule LaTeX est vide.")
 
+            # Vérification des accolades
             niveau = 0
 
-            for k, caractere_formule in enumerate(formule):
+            for k, c in enumerate(formule):
 
-                if caractere_formule not in "{}":
+                if c not in "{}":
                     continue
 
                 nb_slash = 0
@@ -2373,10 +2344,10 @@ def verifier_notation_maths(texte):
                     nb_slash += 1
                     j -= 1
 
-                if nb_slash % 2 == 1:
+                if nb_slash % 2:
                     continue
 
-                if caractere_formule == "{":
+                if c == "{":
                     niveau += 1
                 else:
                     niveau -= 1
@@ -2390,70 +2361,51 @@ def verifier_notation_maths(texte):
                 )
 
             segments_math.append((debut, i + 1))
-
             position = i + 1
-            ouverture = None
             debut = None
 
-    if ouverture is not None:
-
+    if debut is not None:
         erreurs.append(
             "Une formule contient un délimiteur $ non fermé."
         )
-
     else:
+        texte_hors_latex.append(texte[position:])
 
-        texte_hors_latex.append(
-            texte_analyse[position:]
-        )
+    if erreurs:
+        return False, erreurs
 
+    # 3. Détection des expressions mathématiques hors LaTeX
     texte_hors_latex = " ".join(texte_hors_latex)
 
-    # 3. Détecter les expressions mathématiques hors LaTeX
-
     motifs_formules = [
-
         r"(?<![\w$\\])(?:ln|log|exp|sqrt)\s*\(\s*[A-Za-z0-9]",
-
         r"(?<![\w$\\])[fgh]\s*\(\s*x\s*\)\s*=",
-
         r"(?<![\w$\\])[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
-
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
-
         r"(?<![\w$])[A-Za-z]\s*[+*^=<>]\s*(?:\d|[A-Za-z(])",
-
         r"(?<![\w$])[A-Za-z]\s*-\s*\d",
-
         r"(?<![\w$])[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
-
         r"[ℝℕℤℚ]",
-
         r"[≤≥≠∈∉∞]",
-
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
     ]
 
     for motif in motifs_formules:
-
         correspondance = re.search(
             motif,
             texte_hors_latex
         )
 
         if correspondance:
-
             erreurs.append(
                 "Expression mathématique détectée hors "
                 "des délimiteurs LaTeX : "
                 f"{correspondance.group(0)!r}"
             )
-
             break
 
-    # 4. Validation finale
-
     return len(erreurs) == 0, erreurs
+
         
         
     
@@ -2886,13 +2838,58 @@ def verifier_derives_sujet_sympy(texte_sujet):
         expression = expression.replace(r"\ln", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
+        # Conversion des fractions LaTeX, y compris avec accolades imbriquées
 
-        # Conversion des fractions LaTeX
-        expression = re.sub(
-            r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}",
-            r"((\1)/(\2))",
-            expression
-        )
+        def lire_groupe(texte, position):
+            while position < len(texte) and texte[position].isspace():
+                position += 1
+
+            if position >= len(texte) or texte[position] != "{":
+                return None, position
+
+            profondeur = 0
+            debut = position + 1
+
+            for i in range(position, len(texte)):
+                if texte[i] == "{":
+                    profondeur += 1
+
+                elif texte[i] == "}":
+                    profondeur -= 1
+
+                    if profondeur == 0:
+                        return texte[debut:i], i + 1
+
+            return None, position
+
+        def convertir_fractions(texte):
+            resultat = []
+            i = 0
+
+            while i < len(texte):
+
+                if texte.startswith(r"\frac", i):
+                    numerateur, fin = lire_groupe(texte, i + 5)
+
+                    if numerateur is not None:
+                        denominateur, fin2 = lire_groupe(texte, fin)
+
+                        if denominateur is not None:
+                            resultat.append(
+                                "((" + convertir_fractions(numerateur)
+                                + ")/(" + convertir_fractions(denominateur)
+                                + "))"
+                            )
+                            i = fin2
+                            continue
+
+                resultat.append(texte[i])
+                i += 1
+
+            return "".join(resultat)
+
+        expression = convertir_fractions(expression)
+      
 
         expression = expression.replace(r"\cdot", "*")
         expression = expression.replace(r"\times", "*")
