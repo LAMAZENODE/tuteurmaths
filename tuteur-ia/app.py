@@ -2834,16 +2834,16 @@ def verifier_derives_sujet_sympy(texte_sujet):
         return False, ["Le sujet est vide."]
 
     # Recherche des fonctions et de leurs dérivées annoncées
-    motif_fonction = re.compile(
-        r"\b([fgh])\(x\)\s*=\s*\$?([^$\n]+)\$?",
-        re.IGNORECASE
-    )
+   motif_fonction = re.compile(
+    r"\$([fgh])\(x\)\s*=\s*(.*?)\$",
+    re.IGNORECASE
+)
 
-    motif_derivee = re.compile(
-        r"\b([fgh])['′]\(x\)\s*=\s*\$?([^$\n]+)\$?",
-        re.IGNORECASE
-    )
-
+  motif_derivee = re.compile(
+    r"\$([fgh])['′]\(x\)\s*=\s*(.*?)\$",
+    re.IGNORECASE
+)
+    
     fonctions = {}
     derivees = {}
 
