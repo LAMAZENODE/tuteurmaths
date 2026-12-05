@@ -4084,9 +4084,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
-
-
-
-
-
