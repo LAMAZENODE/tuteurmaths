@@ -483,8 +483,26 @@ def generer_pdf(texte_correction, enonce_exercice):
     langue = st.session_state.get("langue", "fr")
     est_arabe = (langue == "ar")
 
-    police = "Helvetica"
-    if est_arabe:
+   
+
+police = "Helvetica"
+
+if est_arabe:
+    chemin_police = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "NotoNaskhArabic-Regular.ttf"
+    )
+    if os.path.exists(chemin_police):
+        pdfmetrics.registerFont(TTFont("Arabic", chemin_police))
+        police = "Arabic"
+else:
+    chemin_police = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    if os.path.exists(chemin_police):
+        pdfmetrics.registerFont(TTFont("DejaVu", chemin_police))
+        police = "DejaVu"
+    
+    
+
         chemin_police = os.path.join(
             os.path.dirname(os.path.abspath(__file__)),
             "NotoNaskhArabic-Regular.ttf"
