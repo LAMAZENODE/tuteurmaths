@@ -2277,6 +2277,46 @@ def verifier_notation_maths(texte):
             "Délimiteur interdit : seules les formules "
             "encadrées par $...$ sont autorisées."
         )
+
+def verifier_notation_maths(texte):
+    """
+    Contrôle strict de la notation mathématique.
+
+    1. Refuse les délimiteurs alternatifs.
+    2. Vérifie les paires de $.
+    3. Vérifie les accolades dans les formules.
+    4. Détecte les expressions mathématiques hors LaTeX.
+    """
+
+    import re
+
+    erreurs = []
+
+    if not texte or not texte.strip():
+        return False, ["Le sujet est vide."]
+
+    # 1. Refuser les délimiteurs alternatifs
+
+    if re.search(
+        r"(?<!\\)\$\$|(?<!\\)\\(?:\[|\]|\(|\))",
+        texte
+    ):
+        erreurs.append(
+            "Délimiteur interdit : seules les formules "
+            "encadrées par $...$ sont autorisées."
+        )
+
+    # Normalisation temporaire des doubles dollars
+    # pour analyser leur contenu comme une formule.
+    # Ils restent interdits par le contrôle précédent.
+
+    texte_analyse = re.sub(
+        r"(?<!\\)\$\$(.*?)\$\$",
+        lambda m: "$" + m.group(1) + "$",
+        texte,
+        flags=re.DOTALL
+    )
+
     # 2. Identifier les formules LaTeX
 
     segments_math = []
@@ -2286,35 +2326,25 @@ def verifier_notation_maths(texte):
     debut = None
     position = 0
 
-    for i, caractere in enumerate(texte):
+    for i, caractere in enumerate(texte_analyse):
 
         if caractere != "$":
             continue
 
-        # Ignorer les dollars échappés
-
         nb_antislash = 0
         j = i - 1
 
-        while j >= 0 and texte[j] == "\\":
+        while j >= 0 and texte_analyse[j] == "\\":
             nb_antislash += 1
             j -= 1
 
         if nb_antislash % 2 == 1:
             continue
 
-        # Ignorer les doubles dollars
-
-        if (
-            (i > 0 and texte[i - 1] == "$")
-            or (i + 1 < len(texte) and texte[i + 1] == "$")
-        ):
-            continue
-
         if ouverture is None:
 
             texte_hors_latex.append(
-                texte[position:i]
+                texte_analyse[position:i]
             )
 
             ouverture = True
@@ -2322,14 +2352,12 @@ def verifier_notation_maths(texte):
 
         else:
 
-            formule = texte[debut + 1:i].strip()
+            formule = texte_analyse[debut + 1:i].strip()
 
             if not formule:
                 erreurs.append(
                     "Une formule LaTeX est vide."
                 )
-
-            # Vérification des accolades
 
             niveau = 0
 
@@ -2350,7 +2378,6 @@ def verifier_notation_maths(texte):
 
                 if caractere_formule == "{":
                     niveau += 1
-
                 else:
                     niveau -= 1
 
@@ -2368,8 +2395,6 @@ def verifier_notation_maths(texte):
             ouverture = None
             debut = None
 
-    # Détecter un dollar non fermé
-
     if ouverture is not None:
 
         erreurs.append(
@@ -2379,7 +2404,7 @@ def verifier_notation_maths(texte):
     else:
 
         texte_hors_latex.append(
-            texte[position:]
+            texte_analyse[position:]
         )
 
     texte_hors_latex = " ".join(texte_hors_latex)
@@ -2388,34 +2413,24 @@ def verifier_notation_maths(texte):
 
     motifs_formules = [
 
-        # Fonctions mathématiques
         r"(?<![\w$\\])(?:ln|log|exp|sqrt)\s*\(\s*[A-Za-z0-9]",
 
-        # Définition d'une fonction
         r"(?<![\w$\\])[fgh]\s*\(\s*x\s*\)\s*=",
 
-        # Dérivées
         r"(?<![\w$\\])[fgh]\s*['′]\s*\(\s*x\s*\)\s*=",
 
-        # Calculs numériques
         r"(?<!\w)\d+(?:[.,]\d+)?\s*[×÷*/^=<>]\s*(?:\d|[A-Za-z(])",
 
-        # Expressions algébriques avec opérateurs
         r"(?<![\w$])[A-Za-z]\s*[+*^=<>]\s*(?:\d|[A-Za-z(])",
 
-        # Expressions avec soustraction et chiffre
         r"(?<![\w$])[A-Za-z]\s*-\s*\d",
 
-        # Exposants Unicode
         r"(?<![\w$])[A-Za-z]\w*[²³⁴⁵⁶⁷⁸⁹]",
 
-        # Ensembles numériques
         r"[ℝℕℤℚ]",
 
-        # Symboles mathématiques
         r"[≤≥≠∈∉∞]",
 
-        # Commandes LaTeX hors délimiteurs
         r"\\(?:frac|sqrt|lim|mathbb|cdot|times)\b"
     ]
 
@@ -2436,13 +2451,12 @@ def verifier_notation_maths(texte):
 
             break
 
-   
     # 4. Validation finale
 
     return len(erreurs) == 0, erreurs
-
-
-
+        
+        
+    
 
 
 
