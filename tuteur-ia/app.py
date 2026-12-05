@@ -1712,6 +1712,7 @@ def generer_pdf_sujet(texte_sujet):
         r"\setminus": "\\",
 
         # COMPARAISONS
+        r"\leqslant": "≤",
         r"\leq": "≤",
         r"\le": "≤",
         r"\geq": "≥",
