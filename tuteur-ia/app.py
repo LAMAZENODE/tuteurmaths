@@ -20,8 +20,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_RIGHT
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-import matplotlib.pyplot as plt
-from matplotlib.mathtext import math_to_image
+
 # Cookie manager (optionnel)
 try:
     import extra_streamlit_components as stx
@@ -1142,9 +1141,7 @@ def generer_pdf_sujet(texte_sujet):
     )
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-    import matplotlib.pyplot as plt
-    from matplotlib.mathtext import math_to_image
-    # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
+        # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
 
     import re
     
@@ -3360,7 +3357,6 @@ INTERDICTION ABSOLUE :
 
 Ne donne jamais :
 - La réponse aux questions.
-
 - Le résultat des calculs demandés.
 - Les étapes de résolution.
 - Une démonstration complète.
@@ -4057,4 +4053,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
