@@ -3066,6 +3066,13 @@ IMPORTANT — NOTATION MATHÉMATIQUE :
 Toutes les expressions mathématiques doivent être écrites
 en LaTeX et encadrées par $...$.
 
+RÈGLE STRICTE DE NOTATION LaTeX :
+- Utiliser exclusivement un seul délimiteur $ avant et après chaque formule.
+- Ne jamais utiliser $$ ... $$.
+- Ne jamais utiliser \(...\) ou \[...\].
+- Ne jamais écrire une expression mathématique hors des délimiteurs $...$.
+- Toutes les puissances, fractions, dérivées et expressions mathématiques doivent respecter cette règle.
+
 
 
 
