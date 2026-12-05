@@ -2899,13 +2899,58 @@ def verifier_derives_sujet_sympy(texte_sujet):
         expression = expression.replace(r"\ln", "log")
         expression = expression.replace(r"\sqrt", "sqrt")
         expression = expression.replace(r"\exp", "exp")
+        # Conversion des fractions LaTeX, y compris avec accolades imbriquées
 
-        # Conversion des fractions LaTeX
-        expression = re.sub(
-            r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}",
-            r"((\1)/(\2))",
-            expression
-        )
+        def lire_groupe(texte, position):
+            while position < len(texte) and texte[position].isspace():
+                position += 1
+
+            if position >= len(texte) or texte[position] != "{":
+                return None, position
+
+            profondeur = 0
+            debut = position + 1
+
+            for i in range(position, len(texte)):
+                if texte[i] == "{":
+                    profondeur += 1
+
+                elif texte[i] == "}":
+                    profondeur -= 1
+
+                    if profondeur == 0:
+                        return texte[debut:i], i + 1
+
+            return None, position
+
+        def convertir_fractions(texte):
+            resultat = []
+            i = 0
+
+            while i < len(texte):
+
+                if texte.startswith(r"\frac", i):
+                    numerateur, fin = lire_groupe(texte, i + 5)
+
+                    if numerateur is not None:
+                        denominateur, fin2 = lire_groupe(texte, fin)
+
+                        if denominateur is not None:
+                            resultat.append(
+                                "((" + convertir_fractions(numerateur)
+                                + ")/(" + convertir_fractions(denominateur)
+                                + "))"
+                            )
+                            i = fin2
+                            continue
+
+                resultat.append(texte[i])
+                i += 1
+
+            return "".join(resultat)
+
+        expression = convertir_fractions(expression)
+      
 
         expression = expression.replace(r"\cdot", "*")
         expression = expression.replace(r"\times", "*")
