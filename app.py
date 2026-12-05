@@ -2115,7 +2115,15 @@ def generer_pdf_sujet(texte_sujet):
                 )
             )
             continue
+         # SUPPRESSION DES SÉPARATEURS INUTILES
 
+        ligne = ligne.strip()
+
+        if not ligne or re.fullmatch(r"[-_\s]{2,}", ligne):
+            continue
+
+       
+        
         # --------------------------------------------
         # INFORMATIONS DE L'ÉVALUATION
         # --------------------------------------------
