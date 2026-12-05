@@ -2291,10 +2291,9 @@ def verifier_notation_maths(texte):
         if nb_antislash % 2 == 1:
             continue
 
-        # Traiter les doubles dollars comme des délimiteurs
-        # pour extraire leur contenu, tout en les refusant.
-
- if (
+# Traiter les doubles dollars comme des délimiteurs
+# pour extraire leur contenu, tout en les refusant.
+if (
     (i > 0 and texte[i - 1] == "$")
     or (i + 1 < len(texte) and texte[i + 1] == "$")
     ):
