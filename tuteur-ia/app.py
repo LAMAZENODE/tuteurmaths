@@ -1737,7 +1737,7 @@ def generer_pdf_sujet(texte_sujet):
         # INFINI ET LIMITES
         r"+\infty": "+∞",
         r"-\infty": "−∞",
-        r"\infty": "infini",
+        r"\infty": "∞",
         r"\lim": "lim",
         r"\to": "→",
         r"\rightarrow": "→",
@@ -1885,11 +1885,24 @@ def generer_pdf_sujet(texte_sujet):
     # COMMANDES LATEX DE PRESENTATION
     # --------------------------------------------
 
-    texte = re.sub(
-        r"\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}",
-        r"\1",
-        texte
-    )
+           exposants = str.maketrans(
+            "0123456789+-",
+            "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻"
+        )
+
+        def convertir_exposant(match):
+            contenu = match.group(1)
+
+            if all(c in "0123456789+-" for c in contenu):
+                return contenu.translate(exposants)
+
+            return "^(" + contenu + ")"
+
+        texte = re.sub(
+            r"\^\{([^{}]+)\}",
+            convertir_exposant,
+            texte
+        ) 
 
     texte = re.sub(r"\\(?:left|right)", "", texte)
     texte = re.sub(r"\\[()\[\]]", "", texte)
