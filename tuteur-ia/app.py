@@ -2122,16 +2122,8 @@ def generer_pdf_sujet(texte_sujet):
         if not ligne or re.fullmatch(r"[-_\s]{2,}", ligne):
             continue
 
-        # --------------------------------------------
-        # INFORMATIONS DE L'ÉVALUATION
-        # --------------------------------------------
-
-        if re.match(
-            r"^(Nom|Prénom|Nom et prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)",
-            ligne,
-            re.IGNORECASE
-        ):
-
+       
+        
         # --------------------------------------------
         # INFORMATIONS DE L'ÉVALUATION
         # --------------------------------------------
