@@ -2103,11 +2103,11 @@ tableau_entete.setStyle(TableStyle([
 story.append(tableau_entete)
 story.append(Spacer(1, 18))
 
-    premiere_ligne = True
+     premiere_ligne = True
 
-    for ligne in lignes:
+     for ligne in lignes:
 
-        ligne = ligne.strip()
+         ligne = ligne.strip()
                # Détection et création des figures géométriques
         if ligne.startswith("FIGURE_JSON:"):
             try:
