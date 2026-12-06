@@ -2138,40 +2138,21 @@ def generer_pdf_sujet(texte_sujet):
         # --------------------------------------------
 
         if premiere_ligne:
-            premiere_ligne = False
+           
+             premiere_ligne = False
 
+            # Le titre est déjà présent dans le cadre
             if re.search(
                 r"SUJET|ÉVALUATION|CONCOURS",
                 ligne,
                 re.IGNORECASE
             ):
-                story.append(
-                    Paragraph(
-                        escape(ligne),
-                        style_titre
-                    )
-                )
-            else:
-                story.append(
-                    Paragraph(
-                        "SUJET D'ÉVALUATION",
-                        style_titre
-                    )
-                )
-
-                story.append(
-                    Paragraph(
-                        escape(ligne),
-                        style_normal
-                    )
-                )
+                continue
 
             story.append(
-                HRFlowable(
-                    width="100%",
-                    thickness=1.5,
-                    color=bleu,
-                    spaceAfter=12
+                Paragraph(
+                    escape(ligne),
+                    style_normal
                 )
             )
 
