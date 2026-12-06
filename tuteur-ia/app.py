@@ -584,11 +584,7 @@ def generer_pdf(texte_correction, enonce_exercice):
           texte = texte.replace(ancien, nouveau)
 
         # Fractions simples
-        texte = re.sub(
-            r'\\frac\{([^{}]+)\}\{([^{}]+)\}',
-            r'(\1)/(\2)',
-            texte
-        )
+        
 
         # Racines carrées simples
         texte = re.sub(
@@ -1123,9 +1119,12 @@ def afficher_erreur_ia(api_error):
 
 def generer_pdf_sujet(texte_sujet):
     from xml.sax.saxutils import escape
+    import io
+    from matplotlib.mathtext import math_to_image
+    from reportlab.platypus import Flowable
+    from reportlab.lib.utils import ImageReader
 
-
-    from reportlab.lib import colors
+    from reportlab.lib i mport colors
     from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import cm
@@ -1926,7 +1925,7 @@ def generer_pdf_sujet(texte_sujet):
 
     texte = re.sub(r"\\(?:left|right)", "", texte)
     texte = re.sub(r"\\[()\[\]]", "", texte)
-    texte = texte.replace("$", "") 
+   
 
     # --------------------------------------------
     # REMPLACEMENT DES SYMBOLES
