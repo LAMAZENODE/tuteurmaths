@@ -1139,7 +1139,7 @@ def generer_pdf_sujet(texte_sujet):
         Spacer,
         HRFlowable,
         KeepTogether,
-        Flowable
+        Flowable,
         Table,
         TableStyle
     )
