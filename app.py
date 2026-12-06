@@ -15,7 +15,8 @@ import datetime
 if "sujet_genere" not in st.session_state:
     st.session_state.sujet_genere = ""
 from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_RIGHT
 from reportlab.pdfbase import pdfmetrics
@@ -2031,15 +2032,81 @@ def generer_pdf_sujet(texte_sujet):
     # ------------------------------------------------
     # CONSTRUCTION DU PDF
     # ------------------------------------------------
-
     story = []
 
-    lignes = texte.split("\n")
+    informations = {}
+    lignes_sujet = []
+
+    for ligne in texte.split("\n"):
+        ligne = ligne.strip()
+
+        correspondance = re.match(
+            r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
+            ligne,
+            re.IGNORECASE
+        )
+
+        if correspondance:
+            informations[correspondance.group(1).lower()] = correspondance.group(2)
+        else:
+            lignes_sujet.append(ligne)
+
+    lignes = lignes_sujet
+
+    # Informations de l'évaluation
+    nom = informations.get("nom", "........................")
+    prenom = informations.get("prénom", "........................")
+    classe = informations.get("classe", "........................")
+    date = informations.get("date", "........................")
+    duree = informations.get("durée", "1 heure")
+    bareme = informations.get("barème", "20 points")
+    chapitre = informations.get("chapitre", "")
+
+    story.append(Paragraph(
+        "ÉVALUATION DE MATHÉMATIQUES",
+        style_titre
+    ))
+
+    story.append(Spacer(1, 12))
+
+    tableau_entete = Table(
+        [
+            [
+                Paragraph("<b>Nom :</b> " + escape(nom), style_info),
+                Paragraph("<b>Prénom :</b> " + escape(prenom), style_info)
+            ],
+            [
+                Paragraph("<b>Classe :</b> " + escape(classe), style_info),
+                Paragraph("<b>Date :</b> " + escape(date), style_info)
+            ],
+            [
+                Paragraph("<b>Durée :</b> " + escape(duree), style_info),
+                Paragraph("<b>Barème :</b> " + escape(bareme), style_info)
+            ],
+            [
+                Paragraph("<b>Chapitre :</b> " + escape(chapitre), style_info),
+                ""
+            ]
+        ],
+        colWidths=[245, 245]
+    )
+
+    tableau_entete.setStyle(TableStyle([
+        ("BOX", (0, 0), (-1, -1), 1, colors.darkblue),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.whitesmoke),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
+
+    story.append(tableau_entete)
+    story.append(Spacer(1, 18))
 
     premiere_ligne = True
 
     for ligne in lignes:
-
         ligne = ligne.strip()
                # Détection et création des figures géométriques
         if ligne.startswith("FIGURE_JSON:"):
@@ -2069,42 +2136,22 @@ def generer_pdf_sujet(texte_sujet):
         # --------------------------------------------
         # TITRE PRINCIPAL
         # --------------------------------------------
-
         if premiere_ligne:
             premiere_ligne = False
+              
 
+            # Le titre est déjà présent dans le cadre
             if re.search(
                 r"SUJET|ÉVALUATION|CONCOURS",
                 ligne,
                 re.IGNORECASE
             ):
-                story.append(
-                    Paragraph(
-                        escape(ligne),
-                        style_titre
-                    )
-                )
-            else:
-                story.append(
-                    Paragraph(
-                        "SUJET D'ÉVALUATION",
-                        style_titre
-                    )
-                )
-
-                story.append(
-                    Paragraph(
-                        escape(ligne),
-                        style_normal
-                    )
-                )
+                continue
 
             story.append(
-                HRFlowable(
-                    width="100%",
-                    thickness=1.5,
-                    color=bleu,
-                    spaceAfter=12
+                Paragraph(
+                    escape(ligne),
+                    style_normal
                 )
             )
 
@@ -2164,18 +2211,8 @@ def generer_pdf_sujet(texte_sujet):
         # INFORMATIONS DE L'ÉVALUATION
         # --------------------------------------------
 
-        if re.match(
-            r"^(Nom|Prénom|Nom et prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)",
-            ligne,
-            re.IGNORECASE
-        ):
-            story.append(
-                Paragraph(
-                    escape(ligne),
-                    style_info
-                )
-            )
-            continue
+       
+        
 
         # --------------------------------------------
         # LIGNES POUR LES RÉPONSES
