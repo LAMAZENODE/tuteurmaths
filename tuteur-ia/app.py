@@ -1167,6 +1167,7 @@ def generer_pdf_sujet(texte_sujet):
         texte = texte.replace(r"\mathbb{N}", "ℕ")
         texte = texte.replace(r"\mathbb{Z}", "ℤ")
         texte = texte.replace(r"\mathbb{Q}", "ℚ")
+        texte = texte.replace("otin", "∉")
 
         texte = re.sub(
              r"\^\{([^{}]+)\}",
