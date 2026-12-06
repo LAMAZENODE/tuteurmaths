@@ -584,7 +584,11 @@ def generer_pdf(texte_correction, enonce_exercice):
           texte = texte.replace(ancien, nouveau)
 
         # Fractions simples
-        
+        texte = re.sub(
+            r'\\frac\{([^{}]+)\}\{([^{}]+)\}',
+            r'(\1)/(\2)',
+            texte
+        )
 
         # Racines carrées simples
         texte = re.sub(
@@ -1119,10 +1123,7 @@ def afficher_erreur_ia(api_error):
 
 def generer_pdf_sujet(texte_sujet):
     from xml.sax.saxutils import escape
-    import io
-    from matplotlib.mathtext import math_to_image
-    from reportlab.platypus import Flowable
-    from reportlab.lib.utils import ImageReader
+
 
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER
@@ -1144,43 +1145,6 @@ def generer_pdf_sujet(texte_sujet):
     )
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
-        # RENDU DES FORMULES MATHEMATIQUES
-    from reportlab.platypus import Flowable
-
-    class FormuleMathematique(Flowable):
-
-        def __init__(self, formule):
-            Flowable.__init__(self)
-
-            self.buffer = io.BytesIO()
-
-            math_to_image(
-                f"${formule}$",
-                self.buffer,
-                dpi=180,
-                format="png"
-            )
-
-            self.buffer.seek(0)
-            self.image = ImageReader(self.buffer)
-
-            largeur, hauteur = self.image.getSize()
-
-            self.largeur = largeur * 72 / 180
-            self.hauteur = hauteur * 72 / 180
-
-            self.width = self.largeur
-            self.height = self.hauteur
-
-        def draw(self):
-            self.canv.drawImage(
-                self.image,
-                0,
-                0,
-                width=self.largeur,
-                height=self.hauteur,
-                mask="auto"
-            )
         # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
 
     import re
@@ -1962,7 +1926,7 @@ def generer_pdf_sujet(texte_sujet):
 
     texte = re.sub(r"\\(?:left|right)", "", texte)
     texte = re.sub(r"\\[()\[\]]", "", texte)
-   
+    texte = texte.replace("$", "") 
 
     # --------------------------------------------
     # REMPLACEMENT DES SYMBOLES
@@ -4185,21 +4149,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
