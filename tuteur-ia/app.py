@@ -2035,8 +2035,8 @@ def generer_pdf_sujet(texte_sujet):
 
     story = []
 
-   informations = {}
-   lignes_sujet = []
+    informations = {}
+    lignes_sujet = []
 
 for ligne in texte.split("\n"):
     ligne = ligne.strip()
