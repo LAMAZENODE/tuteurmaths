@@ -2106,7 +2106,7 @@ def generer_pdf_sujet(texte_sujet):
 
     premiere_ligne = True
 
-       for ligne in lignes:
+    for ligne in lignes:
         ligne = ligne.strip()
 
         if re.match(
