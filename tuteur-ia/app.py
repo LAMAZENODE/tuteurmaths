@@ -2032,82 +2032,82 @@ def generer_pdf_sujet(texte_sujet):
     # ------------------------------------------------
     # CONSTRUCTION DU PDF
     # ------------------------------------------------
-
     story = []
 
     informations = {}
     lignes_sujet = []
 
-for ligne in texte.split("\n"):
-    ligne = ligne.strip()
+    for ligne in texte.split("\n"):
+        ligne = ligne.strip()
 
-    correspondance = re.match(
-        r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
-        ligne,
-        re.IGNORECASE
+        correspondance = re.match(
+            r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
+            ligne,
+            re.IGNORECASE
+        )
+
+        if correspondance:
+            informations[correspondance.group(1).lower()] = correspondance.group(2)
+        else:
+            lignes_sujet.append(ligne)
+
+    lignes = lignes_sujet
+
+    # Informations de l'évaluation
+    nom = informations.get("nom", "........................")
+    prenom = informations.get("prénom", "........................")
+    classe = informations.get("classe", "........................")
+    date = informations.get("date", "........................")
+    duree = informations.get("durée", "1 heure")
+    bareme = informations.get("barème", "20 points")
+    chapitre = informations.get("chapitre", "")
+
+    story.append(Paragraph(
+        "ÉVALUATION DE MATHÉMATIQUES",
+        style_titre
+    ))
+
+    story.append(Spacer(1, 12))
+
+    tableau_entete = Table(
+        [
+            [
+                Paragraph("<b>Nom :</b> " + escape(nom), style_info),
+                Paragraph("<b>Prénom :</b> " + escape(prenom), style_info)
+            ],
+            [
+                Paragraph("<b>Classe :</b> " + escape(classe), style_info),
+                Paragraph("<b>Date :</b> " + escape(date), style_info)
+            ],
+            [
+                Paragraph("<b>Durée :</b> " + escape(duree), style_info),
+                Paragraph("<b>Barème :</b> " + escape(bareme), style_info)
+            ],
+            [
+                Paragraph("<b>Chapitre :</b> " + escape(chapitre), style_info),
+                ""
+            ]
+        ],
+        colWidths=[245, 245]
     )
 
-    if correspondance:
-        informations[correspondance.group(1).lower()] = correspondance.group(2)
-    else:
-        lignes_sujet.append(ligne)
+    tableau_entete.setStyle(TableStyle([
+        ("BOX", (0, 0), (-1, -1), 1, colors.darkblue),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.whitesmoke),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
 
-lignes = lignes_sujet
-# Informations de l'évaluation
-nom = informations.get("nom", "........................")
-prenom = informations.get("prénom", "........................")
-classe = informations.get("classe", "........................")
-date = informations.get("date", "........................")
-duree = informations.get("durée", "1 heure")
-bareme = informations.get("barème", "20 points")
-chapitre = informations.get("chapitre", "")
-story.append(Paragraph(
-    "ÉVALUATION DE MATHÉMATIQUES",
-    style_titre
-))
+    story.append(tableau_entete)
+    story.append(Spacer(1, 18))
 
-story.append(Spacer(1, 12))
+    premiere_ligne = True
 
-tableau_entete = Table(
-    [
-        [
-            Paragraph("<b>Nom :</b> " + escape(nom), style_info),
-            Paragraph("<b>Prénom :</b> " + escape(prenom), style_info)
-        ],
-        [
-            Paragraph("<b>Classe :</b> " + escape(classe), style_info),
-            Paragraph("<b>Date :</b> " + escape(date), style_info)
-        ],
-        [
-            Paragraph("<b>Durée :</b> " + escape(duree), style_info),
-            Paragraph("<b>Barème :</b> " + escape(bareme), style_info)
-        ],
-        [
-            Paragraph("<b>Chapitre :</b> " + escape(chapitre), style_info),
-            ""
-        ]
-    ],
-    colWidths=[245, 245]
-)
-
-tableau_entete.setStyle(TableStyle([
-    ("BOX", (0, 0), (-1, -1), 1, colors.darkblue),
-    ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
-    ("BACKGROUND", (0, 0), (-1, -1), colors.whitesmoke),
-    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-    ("LEFTPADDING", (0, 0), (-1, -1), 10),
-    ("TOPPADDING", (0, 0), (-1, -1), 9),
-    ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
-]))
-
-story.append(tableau_entete)
-story.append(Spacer(1, 18))
-
-     premiere_ligne = True
-
-     for ligne in lignes:
-
-         ligne = ligne.strip()
+    for ligne in lignes:
+        ligne = ligne.strip()
                # Détection et création des figures géométriques
         if ligne.startswith("FIGURE_JSON:"):
             try:
