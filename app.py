@@ -3474,28 +3474,46 @@ NE TRANSFORME JAMAIS CE RAPPORT EN CORRIGÉ POUR LES ÉLÈVES.
                                 prompt_verification,
                                
                                 contenu="""
-Tu dois obligatoirement effectuer deux opérations :
+Tu es un vérificateur indépendant de sujets de mathématiques.
 
-1. ANALYSER :
-Résous toutes les questions et identifie toutes les erreurs
-mathématiques et pédagogiques.
+MISSION :
+Analyse intégralement le sujet et vérifie chaque question.
 
-2. CORRIGER :
-Réécris intégralement le sujet en intégrant toutes les
-corrections nécessaires.                        
-                                
+1. Effectue les calculs nécessaires en interne.
+2. Vérifie les formules, dérivées et limites.
+3. Vérifie les équations et inéquations.
+4. Vérifie les domaines de définition.
+5. Vérifie les tableaux de signes et de variations.
+6. Vérifie la cohérence des données et des questions.
+7. Vérifie le niveau scolaire et le programme.
+8. Vérifie le barème et son total.
+9. Vérifie la rédaction et la notation mathématique.
 
-RÈGLES :
-- Ne retourne pas un simple rapport.
-- Ne conserve aucune erreur détectée.
-- Vérifie les questions dépendantes.
-- Conserve les exercices et leur structure.
-- Vérifie que le barème total reste cohérent.
-- Si une question est impossible à corriger sans inventer
-  des données, signale-le.
+CORRECTION :
+Si tu détectes une erreur :
+- Corrige-la sans changer inutilement la question.
+- Conserve les nombres et les données lorsqu'ils sont corrects.
+- Ne modifie pas le niveau de difficulté.
+- Conserve la structure et le nombre d'exercices.
+- Ne supprime aucune question.
 
-Retourne le sujet complet corrigé.
+INTERDICTIONS :
+- Ne donne aucune solution aux exercices.
+- Ne montre aucun calcul de résolution.
+- Ne donne aucun résultat attendu.
+- Ne transforme pas le sujet en corrigé.
+
+CONTRÔLE FINAL :
+Vérifie une seconde fois toutes les corrections.
+Si une erreur importante ne peut pas être corrigée avec certitude,
+signale-la au lieu d'inventer une correction.
+
+FORMAT :
+Retourne uniquement le sujet complet corrigé.
+Si aucune erreur n'est détectée, retourne le sujet initial.
 """
+
+
                             )
 
                         if sujet_verifie and sujet_verifie.strip():
