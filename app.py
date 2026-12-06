@@ -1523,69 +1523,82 @@ def generer_pdf_sujet(texte_sujet):
     # STYLES PROFESSIONNELS DU PDF
     # ------------------------------------------------
 
+      # TITRE PRINCIPAL
     style_titre = ParagraphStyle(
         "Titre",
         fontName=font_gras,
-        fontSize=20,
-        leading=26,
+        fontSize=17,
+        leading=23,
         alignment=TA_CENTER,
-        textColor=bleu,
-        spaceBefore=8,
-        spaceAfter=18
-    )
-
-    style_exercice = ParagraphStyle(
-        "Exercice",
-        fontName=font_gras,
-        fontSize=12,
-        leading=17,
-        textColor=bleu,
-        backColor=bleu_clair,
-        borderPadding=8,
-        spaceBefore=16,
-        spaceAfter=10,
+        textColor=colors.HexColor("#172B4D"),
+        spaceBefore=5,
+        spaceAfter=12,
         keepWithNext=True
     )
 
+    # TITRES DES EXERCICES
+    style_exercice = ParagraphStyle(
+        "Exercice",
+        fontName=font_gras,
+        fontSize=11,
+        leading=15,
+        textColor=colors.HexColor("#172B4D"),
+        backColor=colors.HexColor("#E9EDF3"),
+        borderColor=colors.HexColor("#AAB5C4"),
+        borderWidth=0.6,
+        borderPadding=(7, 9, 7, 9),
+        spaceBefore=14,
+        spaceAfter=9,
+        keepWithNext=True
+    )
+
+    # QUESTIONS
     style_question = ParagraphStyle(
         "Question",
         fontName=font_normal,
         fontSize=10,
         leading=16,
-        leftIndent=10,
-        spaceBefore=5,
-        spaceAfter=9
+        textColor=colors.HexColor("#202833"),
+        leftIndent=8,
+        spaceBefore=4,
+        spaceAfter=8
     )
 
+    # TEXTE ORDINAIRE
     style_normal = ParagraphStyle(
         "Normal",
         fontName=font_normal,
         fontSize=9.5,
         leading=15,
-        textColor=colors.HexColor("#252525"),
+        textColor=colors.HexColor("#252B35"),
         spaceBefore=2,
         spaceAfter=7
     )
 
+    # INFORMATIONS DE L'ÉVALUATION
     style_info = ParagraphStyle(
         "Information",
         fontName=font_normal,
         fontSize=9,
         leading=14,
         textColor=colors.HexColor("#344054"),
-        spaceAfter=5
+        spaceBefore=2,
+        spaceAfter=4
     )
 
+    # CONSIGNES
     style_consigne = ParagraphStyle(
         "Consigne",
         fontName=font_normal,
         fontSize=9.5,
         leading=15,
         textColor=colors.HexColor("#344054"),
-        spaceBefore=3,
-        spaceAfter=8
+        leftIndent=5,
+        spaceBefore=4,
+        spaceAfter=9
     )
 
+    
 
     # ------------------------------------------------
     # NETTOYAGE DU TEXTE
@@ -4088,28 +4101,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
