@@ -2108,6 +2108,7 @@ def generer_pdf_sujet(texte_sujet):
 
     premiere_ligne = True
 
+  
     for ligne in lignes:
         ligne = ligne.strip()
 
@@ -2118,8 +2119,16 @@ def generer_pdf_sujet(texte_sujet):
         ):
             continue
 
+        # Supprimer les anciens titres qui apparaissent hors du cadre
+        if re.match(
+            r"^(ÉVALUATION DE MATHÉMATIQUES|CONTRÔLE SUR LA FONCTION EXPONENTIELLE)\s*$",
+            ligne,
+            re.IGNORECASE
+        ):
+            continue
+
         # Détection et création des figures géométriques
-    
+
         if ligne.startswith("FIGURE_JSON:"):
             try:
                 donnees_figure = json.loads(
@@ -4149,5 +4158,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
-
