@@ -2033,7 +2033,7 @@ def generer_pdf_sujet(texte_sujet):
     # CONSTRUCTION DU PDF
     # ------------------------------------------------
 
-   story = []
+    story = []
 
    informations = {}
    lignes_sujet = []
