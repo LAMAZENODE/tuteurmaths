@@ -1139,7 +1139,9 @@ def generer_pdf_sujet(texte_sujet):
         Spacer,
         HRFlowable,
         KeepTogether,
-        Flowable
+        Flowable,
+        Table,
+        TableStyle
     )
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
@@ -2108,14 +2110,6 @@ def generer_pdf_sujet(texte_sujet):
 
     for ligne in lignes:
         ligne = ligne.strip()
-         # Éviter les répétitions déjà présentes dans l'en-tête encadré
-    if re.match(
-        r"^(SUJET\s+D['’]ÉVALUATION|ÉVALUATION\s+DE\s+MATHÉMATIQUES|"
-        r"Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)\s*:?",
-        ligne,
-        re.IGNORECASE
-    ):
-        continue
 
         if re.match(
             r"^(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)\s*:",
@@ -4155,3 +4149,5 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
+
+
