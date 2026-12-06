@@ -1140,6 +1140,8 @@ def generer_pdf_sujet(texte_sujet):
         HRFlowable,
         KeepTogether,
         Flowable
+        Table,
+        TableStyle
     )
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
