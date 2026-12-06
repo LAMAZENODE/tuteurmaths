@@ -1918,7 +1918,7 @@ def generer_pdf_sujet(texte_sujet):
     texte = texte.replace(r"\infty", "∞")
     texte = texte.replace("∈fty", "∞")
     for ancien, nouveau in remplacements.items():
-    texte = texte.replace(ancien, nouveau)
+        texte = texte.replace(ancien, nouveau)
 
     # --------------------------------------------
     # PUISSANCES
