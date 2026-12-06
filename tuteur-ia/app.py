@@ -1124,7 +1124,7 @@ def generer_pdf_sujet(texte_sujet):
     from reportlab.platypus import Flowable
     from reportlab.lib.utils import ImageReader
 
-    from reportlab.lib i mport colors
+    from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import cm
