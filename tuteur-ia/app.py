@@ -2136,10 +2136,9 @@ def generer_pdf_sujet(texte_sujet):
         # --------------------------------------------
         # TITRE PRINCIPAL
         # --------------------------------------------
-
         if premiere_ligne:
-           
-             premiere_ligne = False
+            premiere_ligne = False
+              
 
             # Le titre est déjà présent dans le cadre
             if re.search(
