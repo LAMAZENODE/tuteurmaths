@@ -2108,6 +2108,12 @@ def generer_pdf_sujet(texte_sujet):
 
     for ligne in lignes:
         ligne = ligne.strip()
+                if re.match(
+            r"^(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)\s*:",
+            ligne,
+            re.IGNORECASE
+        ):
+            continue
                # Détection et création des figures géométriques
         if ligne.startswith("FIGURE_JSON:"):
             try:
