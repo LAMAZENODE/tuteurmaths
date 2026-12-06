@@ -2108,28 +2108,27 @@ def generer_pdf_sujet(texte_sujet):
 
     premiere_ligne = True
 
+  
     for ligne in lignes:
         ligne = ligne.strip()
 
-       
-if re.match(
-    r"^(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)\s*:",
-    ligne,
-    re.IGNORECASE
-):
-    continue
+        if re.match(
+            r"^(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)\s*:",
+            ligne,
+            re.IGNORECASE
+        ):
+            continue
 
-# Supprimer les anciens titres qui apparaissent hors du cadre
-if re.match(
-    r"^(ÉVALUATION DE MATHÉMATIQUES|CONTRÔLE SUR LA FONCTION EXPONENTIELLE)\s*$",
-    ligne,
-    re.IGNORECASE
-):
-    continue
- 
+        # Supprimer les anciens titres qui apparaissent hors du cadre
+        if re.match(
+            r"^(ÉVALUATION DE MATHÉMATIQUES|CONTRÔLE SUR LA FONCTION EXPONENTIELLE)\s*$",
+            ligne,
+            re.IGNORECASE
+        ):
+            continue
 
         # Détection et création des figures géométriques
-    
+
         if ligne.startswith("FIGURE_JSON:"):
             try:
                 donnees_figure = json.loads(
