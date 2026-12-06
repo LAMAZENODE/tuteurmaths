@@ -1167,6 +1167,9 @@ def generer_pdf_sujet(texte_sujet):
         texte = texte.replace(r"\mathbb{N}", "ℕ")
         texte = texte.replace(r"\mathbb{Z}", "ℤ")
         texte = texte.replace(r"\mathbb{Q}", "ℚ")
+        texte = texte.replace("otin", "∉")
+        texte = texte.replace("{0{,}5}", "0,5")
+        texte = texte.replace("{1{,}5}", "1,5")
 
         texte = re.sub(
              r"\^\{([^{}]+)\}",
@@ -4085,6 +4088,26 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
