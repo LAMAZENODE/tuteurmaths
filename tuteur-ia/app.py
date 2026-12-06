@@ -1144,6 +1144,43 @@ def generer_pdf_sujet(texte_sujet):
     )
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
+        # RENDU DES FORMULES MATHEMATIQUES
+    from reportlab.platypus import Flowable
+
+    class FormuleMathematique(Flowable):
+
+        def __init__(self, formule):
+            Flowable.__init__(self)
+
+            self.buffer = io.BytesIO()
+
+            math_to_image(
+                f"${formule}$",
+                self.buffer,
+                dpi=180,
+                format="png"
+            )
+
+            self.buffer.seek(0)
+            self.image = ImageReader(self.buffer)
+
+            largeur, hauteur = self.image.getSize()
+
+            self.largeur = largeur * 72 / 180
+            self.hauteur = hauteur * 72 / 180
+
+            self.width = self.largeur
+            self.height = self.hauteur
+
+        def draw(self):
+            self.canv.drawImage(
+                self.image,
+                0,
+                0,
+                width=self.largeur,
+                height=self.hauteur,
+                mask="auto"
+            )
         # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
 
     import re
