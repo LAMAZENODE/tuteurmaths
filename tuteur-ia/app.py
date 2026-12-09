@@ -1,4 +1,4 @@
-import urllib.parse   
+import urllib.parse    
 import streamlit as st
 from google import genai
 from google.genai import types  
@@ -3857,6 +3857,7 @@ par une autre fonction de l'application.
         pdf_sujet = generer_pdf_sujet(
             st.session_state.sujet_genere
         )
+        st.write("Type du PDF :", type(pdf_sujet))
 
         st.download_button(
             "📥 Télécharger le sujet en PDF",
