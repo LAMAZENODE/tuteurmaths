@@ -3293,8 +3293,8 @@ Ne commence pas par « SUJET CONFORME ».
 """
 
 
- with st.spinner(
-    "🔍 Première vérification mathématique et pédagogique..."
+    with st.spinner(
+         "🔍 Première vérification mathématique et pédagogique..."
 ):
 
     sujet_verifie = _appeler_gemini(
