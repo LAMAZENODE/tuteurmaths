@@ -2,7 +2,7 @@ import urllib.parse
 import streamlit as st
 from google import genai
 from google.genai import types
-
+ 
 import json 
 import re
 import stripe   
@@ -3160,9 +3160,21 @@ Respecte impérativement le niveau et le chapitre demandés.
 Tous les exercices doivent être adaptés au niveau choisi.
 Le barème total doit être exactement de 20 points.
 
-Présente un seul titre principal.
-Prévois une zone nom, prénom, classe et date.
-Indique le chapitre, le niveau, la durée et le barème.
+
+
+Présente exactement un seul titre principal :
+ÉVALUATION DE MATHÉMATIQUES
+
+Génère un seul bloc d'informations contenant :
+Nom, Prénom, Classe, Date, Chapitre, Niveau, Durée et Barème.
+
+IMPORTANT :
+- Ne répète jamais le titre.
+- Ne répète jamais les informations de l'en-tête.
+- N'ajoute aucun deuxième bloc d'informations.
+- Conserve ces informations dans le début du sujet.
+- Ne répète pas ces informations entre les exercices.
+
 
 IMPORTANT — NOTATION MATHÉMATIQUE :
 
