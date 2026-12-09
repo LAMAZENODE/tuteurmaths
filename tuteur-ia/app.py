@@ -3225,7 +3225,7 @@ Ne fournis aucune correction ni réponse.
 Réponds uniquement avec le sujet final en français.
 """
                     sujet = _appeler_gemini(
-                        instructions,
+                        instructions, 
                         contenu="Génère le sujet demandé."
                     )
                     st.text_area(
@@ -3585,8 +3585,8 @@ par une autre fonction de l'application.
         ):
 
             with st.spinner("⏳ Préparation du corrigé enseignant..."):
-
-                try:
+ 
+                 try:
                     prompt = f"""
 Tu es un professeur expérimenté de mathématiques.
 
