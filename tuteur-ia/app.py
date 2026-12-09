@@ -3234,7 +3234,7 @@ Réponds uniquement avec le sujet final en français.
                         height=500
                    ) 
 
-                    if sujet and sujet.strip():
+if sujet and sujet.strip():
 
                       
 prompt_verification = f"""
