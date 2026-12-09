@@ -2104,7 +2104,7 @@ def generer_pdf_sujet(texte_sujet):
   
     for ligne in lignes:
         ligne = ligne.strip()
-                print("LIGNE PDF :", repr(ligne))
+        print("LIGNE PDF :", repr(ligne))
 
         if re.match(
             r"^\s*(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)(\s+total)?\s*:",
