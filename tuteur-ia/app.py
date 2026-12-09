@@ -3294,12 +3294,12 @@ Ne commence pas par « SUJET CONFORME ».
 
 
     with st.spinner(
-         "🔍 Première vérification mathématique et pédagogique..."
-):
+        "🔍 Première vérification mathématique et pédagogique..."
+    ):
 
-    sujet_verifie = _appeler_gemini(
-        prompt_verification,
-        contenu=f"""
+        sujet_verifie = _appeler_gemini(
+            prompt_verification,
+            contenu=f"""
 SUJET À ANALYSER ET À CORRIGER :
 
 {sujet}
@@ -3327,8 +3327,8 @@ RÈGLES :
 
 Retourne le sujet complet corrigé.
 """
-    )
-   
+        )
+
 
                   
                    
