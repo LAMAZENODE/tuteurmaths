@@ -3233,7 +3233,7 @@ Réponds uniquement avec le sujet final en français.
                         sujet or "",
                         height=500
                    ) 
-if sujet and sujet.strip():
+                    if sujet and sujet.strip():
 
                       
 
