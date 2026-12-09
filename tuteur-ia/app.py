@@ -1,7 +1,7 @@
 import urllib.parse   
 import streamlit as st
 from google import genai
-from google.genai import types
+from google.genai import types 
  
 import json   
 import re
@@ -3234,41 +3234,63 @@ Réponds uniquement avec le sujet final en français.
                         height=500
                    ) 
 
-if sujet and sujet.strip():
+                  if sujet and sujet.strip():
 
                       
+
+ 
 prompt_verification = f"""
 Tu es un professeur expert en mathématiques et un vérificateur
 rigoureux de sujets d'évaluation.
 
-Ta mission est d'analyser et de corriger le sujet de mathématiques
-fourni.
+NIVEAU : {niveau}
+CHAPITRE : {chapitre}
+TYPE : {type_sujet}
+DIFFICULTÉ : {difficulte}
+DURÉE : {duree}
+
+MISSION :
+
+Analyse intégralement le sujet fourni.
+Résous mentalement chaque exercice pour vérifier son exactitude.
+Ces résolutions sont strictement internes et ne doivent jamais
+apparaître dans ta réponse.
 
 VÉRIFICATIONS OBLIGATOIRES :
-- Exactitude de tous les calculs et résultats mathématiques.
+- Exactitude de tous les calculs.
 - Exactitude des énoncés et des données.
 - Cohérence entre les questions.
 - Adaptation au niveau scolaire demandé.
-- Cohérence des points et du barème sur 20.
+- Barème total exactement égal à 20 points.
 - Absence de questions ambiguës ou impossibles.
-- Exactitude des formules et de leur notation.
+- Exactitude des formules mathématiques.
 
 CORRECTIONS :
-- Corrige toutes les erreurs détectées.
-- Ne modifie pas inutilement les exercices.
-- Ne change pas le niveau ni le chapitre demandé.
+- Corrige toutes les erreurs réellement détectées.
+- Conserve les exercices et leur structure.
+- Ne change pas le niveau ni le chapitre.
 - Ne crée pas de nouvelles questions sans nécessité.
-- N'invente jamais une donnée mathématique manquante.
-- Ne donne aucune réponse aux exercices.
-- Ne rédige aucune correction destinée aux élèves.
+- N'invente jamais de données manquantes.
+- Ne fournis aucune réponse aux exercices.
+- Ne rédige aucun corrigé destiné aux élèves.
 
-FORMAT DE RÉPONSE OBLIGATOIRE :
+NOTATION MATHÉMATIQUE :
+- Utilise exclusivement un seul $...$ pour les formules.
+- N'utilise jamais $$, \\(...\\) ou \\[...\\].
+- Encadre entièrement chaque expression mathématique.
+
+SI UNE ERREUR EST IMPOSSIBLE À CORRIGER :
+Ne devine jamais une donnée manquante.
+Conserve le problème non résolu pour qu'il soit détecté
+par la deuxième vérification indépendante.
+
+FORMAT DE RÉPONSE :
 Retourne uniquement le sujet complet corrigé.
-Ne donne aucun rapport d'analyse.
-Ne donne aucune explication avant ou après le sujet.
+Aucun rapport d'analyse.
+Aucune explication.
+Aucune solution.
+Aucun corrigé.
 Ne commence pas par « SUJET CONFORME ».
-Conserve les formules mathématiques entre un seul $...$.
-N'utilise jamais $$, \\(...\\) ou \\[...\\].
 """
 
    
@@ -3278,10 +3300,16 @@ N'utilise jamais $$, \\(...\\) ou \\[...\\].
                         with st.spinner(
                             "🔍 Première vérification mathématique et pédagogique..."
                         ):
-                            sujet_verifie = _appeler_gemini(
-                                prompt_verification,
-                               
-                                contenu="""
+                            
+sujet_verifie = _appeler_gemini(
+    prompt_verification,
+    contenu=f"""
+SUJET À ANALYSER ET À CORRIGER :
+
+{sujet}
+"""
+)
+
 Tu dois obligatoirement effectuer deux opérations :
 
 1. ANALYSER :
