@@ -1234,9 +1234,9 @@ def generer_pdf_sujet(texte_sujet):
 
             return resultat
 
-        texte = convertir_commandes(texte)
+     texte = convertir_commandes(texte)
 
-        return texte
+     return texte
 
 
 
