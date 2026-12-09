@@ -1,11 +1,11 @@
-import urllib.parse
+import urllib.parse 
 import streamlit as st
 from google import genai
 from google.genai import types
 
 import json
 import re
-import stripe
+import stripe   
 
 import io
 import os
@@ -1151,40 +1151,34 @@ def generer_pdf_sujet(texte_sujet):
     
     def convertir_latex_pdf(texte):
 
-        texte = texte.replace(r"\sqrt{", "√(")
-        texte = texte.replace(r"\times", "×")
-        texte = texte.replace(r"\cdot", "·")
-        texte = texte.replace(r"\infty", "∞")
-        texte = texte.replace(r"\neq", "≠")
-        texte = texte.replace(r"\leqslant", "≤")
-        texte = texte.replace(r"\leq", "≤")
-        texte = texte.replace(r"\le", "≤")
-        texte = texte.replace(r"\geq", "≥")
-        texte = texte.replace(r"\ge", "≥")
-        texte = texte.replace(r"\pi", "π")
-        texte = texte.replace(r"\ln", "ln")
-        texte = texte.replace(r"\log", "log")
-        texte = texte.replace(r"\to", "→")
-        texte = texte.replace(r"\rightarrow", "→")
-        texte = texte.replace(r"\mathbb{R}", "ℝ")
-        texte = texte.replace(r"\mathbb{N}", "ℕ")
-        texte = texte.replace(r"\mathbb{Z}", "ℤ")
-        texte = texte.replace(r"\mathbb{Q}", "ℚ")
-        texte = texte.replace("otin", "∉")
-        texte = texte.replace("{0{,}5}", "0,5")
-        texte = texte.replace("{1{,}5}", "1,5")
+           texte = texte.replace(r"\sqrt{", "√(")
+           texte = texte.replace(r"\times", "×")
+           texte = texte.replace(r"\cdot", "·")
+           texte = texte.replace(r"\infty", "∞")
+           texte = texte.replace(r"\neq", "≠")
+           texte = texte.replace(r"\leqslant", "≤")
+           texte = texte.replace(r"\leq", "≤")
+           texte = texte.replace(r"\le", "≤")
+           texte = texte.replace(r"\geq", "≥")
+           texte = texte.replace(r"\ge", "≥")
+           texte = texte.replace(r"\pi", "π")
+           texte = texte.replace(r"\ln", "ln")
+           texte = texte.replace(r"\log", "log")
+           texte = texte.replace(r"\to", "→")
+           texte = texte.replace(r"\rightarrow", "→")
+           texte = texte.replace(r"\mathbb{R}", "ℝ")
+           texte = texte.replace(r"\mathbb{N}", "ℕ")
+           texte = texte.replace(r"\mathbb{Z}", "ℤ")
+           texte = texte.replace(r"\mathbb{Q}", "ℚ")
 
-        texte = re.sub(
-             r"\^\{([^{}]+)\}",
-             r"^(\1)",
-             texte
-       )
+           texte = texte.replace("otin", "∉")
+           texte = texte.replace("{0{,}5}", "0,5")
+           texte = texte.replace("{1{,}5}", "1,5")
 
-        texte = re.sub(r"\\lim\b", "lim", texte)
-        texte = re.sub(r"\\left|\\right", "", texte)
+           texte = re.sub(r"\\lim\b", "lim", texte)
+           texte = re.sub(r"\\left|\\right", "", texte)
 
-        return texte
-
+           return texte
 
 
 
@@ -1559,49 +1553,48 @@ def generer_pdf_sujet(texte_sujet):
     style_question = ParagraphStyle(
         "Question",
         fontName=font_normal,
-        fontSize=10,
-        leading=16,
+        fontSize=11,
+        leading=19,
         textColor=colors.HexColor("#202833"),
-        leftIndent=8,
-        spaceBefore=4,
-        spaceAfter=8
+        leftIndent=10,
+        spaceBefore=7,
+        spaceAfter=13
     )
 
     # TEXTE ORDINAIRE
     style_normal = ParagraphStyle(
         "Normal",
         fontName=font_normal,
-        fontSize=9.5,
-        leading=15,
+        fontSize=10.5,
+        leading=18,
         textColor=colors.HexColor("#252B35"),
-        spaceBefore=2,
-        spaceAfter=7
+        spaceBefore=4,
+        spaceAfter=10
     )
 
     # INFORMATIONS DE L'ÉVALUATION
     style_info = ParagraphStyle(
         "Information",
         fontName=font_normal,
-        fontSize=9,
-        leading=14,
+        fontSize=9.5,
+        leading=17,
         textColor=colors.HexColor("#344054"),
-        spaceBefore=2,
-        spaceAfter=4
+        spaceBefore=3,
+        spaceAfter=7
     )
 
     # CONSIGNES
     style_consigne = ParagraphStyle(
         "Consigne",
         fontName=font_normal,
-        fontSize=9.5,
-        leading=15,
+        fontSize=10,
+        leading=18,
         textColor=colors.HexColor("#344054"),
         leftIndent=5,
-        spaceBefore=4,
-        spaceAfter=9
+        spaceBefore=6,
+        spaceAfter=12
     )
 
-    
 
     # ------------------------------------------------
     # NETTOYAGE DU TEXTE
@@ -2356,13 +2349,12 @@ def verifier_notation_maths(texte):
 
     # 1. Détection des délimiteurs interdits
     motifs_interdits = [
-        (r"(?<!\\)\$\$", "$$"),
+        (r"(?<!\\)\$\$+", "$$"),
         (r"(?<!\\)\\\(", r"\("),
         (r"(?<!\\)\\\)", r"\)"),
         (r"(?<!\\)\\\[", r"\["),
         (r"(?<!\\)\\\]", r"\]"),
-    ]
-
+    ] 
     for motif, nom in motifs_interdits:
         if re.search(motif, texte):
             erreurs.append(
