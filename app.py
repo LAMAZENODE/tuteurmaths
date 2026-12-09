@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai
 from google.genai import types
 
-import json
+import json 
 import re
 import stripe   
 
@@ -2112,16 +2112,17 @@ def generer_pdf_sujet(texte_sujet):
         ):
             continue
 
-        # Supprimer les anciens titres qui apparaissent hors du cadre
+        # Supprimer les titres et en-têtes générés par Gemini
         if re.match(
-            r"^(ÉVALUATION DE MATHÉMATIQUES|CONTRÔLE SUR LA FONCTION EXPONENTIELLE)\s*$",
+            r"^(ÉVALUATION DE MATHÉMATIQUES|SUJET D'ÉVALUATION|"
+            r"CONTRÔLE SUR LA FONCTION EXPONENTIELLE|"
+            r"CONTRÔLE DE MATHÉMATIQUES)\s*$",
             ligne,
             re.IGNORECASE
         ):
             continue
 
         # Détection et création des figures géométriques
-
         if ligne.startswith("FIGURE_JSON:"):
             try:
                 donnees_figure = json.loads(
@@ -2140,11 +2141,13 @@ def generer_pdf_sujet(texte_sujet):
                     )
                 )
 
-            continue 
+            continue
 
         if not ligne:
             story.append(Spacer(1, 5))
             continue
+
+    
 
         # --------------------------------------------
         # TITRE PRINCIPAL
