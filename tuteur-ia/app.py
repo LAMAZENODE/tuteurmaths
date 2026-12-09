@@ -1,4 +1,4 @@
-import urllib.parse   
+import urllib.parse  
 import streamlit as st
 from google import genai
 from google.genai import types
@@ -2033,7 +2033,7 @@ def generer_pdf_sujet(texte_sujet):
     lignes_sujet = []
 
     for ligne in texte.split("\n"):
-        ligne = ligne.replace("\u00a0", " ").strip()
+        ligne = ligne.strip()
 
         correspondance = re.match(
             r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
@@ -4154,3 +4154,23 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
