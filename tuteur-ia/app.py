@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai
 from google.genai import types 
  
-import json   
+import json    
 import re
 import stripe   
 
@@ -3292,33 +3292,27 @@ Aucun corrigé.
 Ne commence pas par « SUJET CONFORME ».
 """
 
-   
 
-                  
-                   
-                        with st.spinner(
-                            "🔍 Première vérification mathématique et pédagogique..."
-                        ):
-                            
-sujet_verifie = _appeler_gemini(
-    prompt_verification,
-    contenu=f"""
+with st.spinner(
+    "🔍 Première vérification mathématique et pédagogique..."
+):
+
+    sujet_verifie = _appeler_gemini(
+        prompt_verification,
+        contenu=f"""
 SUJET À ANALYSER ET À CORRIGER :
 
 {sujet}
-"""
-)
 
-Tu dois obligatoirement effectuer deux opérations :
+MISSION OBLIGATOIRE :
 
 1. ANALYSER :
-Résous toutes les questions et identifie toutes les erreurs
-mathématiques et pédagogiques.
+Résous toutes les questions en interne et identifie
+toutes les erreurs mathématiques et pédagogiques.
 
 2. CORRIGER :
-Réécris intégralement le sujet en intégrant toutes les
-corrections nécessaires.                        
-                                
+Réécris intégralement le sujet en intégrant toutes
+les corrections nécessaires.
 
 RÈGLES :
 - Ne retourne pas un simple rapport.
@@ -3328,9 +3322,17 @@ RÈGLES :
 - Vérifie que le barème total reste cohérent.
 - Si une question est impossible à corriger sans inventer
   des données, signale-le.
+- Ne supprime aucune question.
+- Ne révèle pas les solutions dans le sujet final.
 
 Retourne le sujet complet corrigé.
 """
+    )
+   
+
+                  
+                   
+                       
                             )
 
                         if sujet_verifie and sujet_verifie.strip():
