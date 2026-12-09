@@ -1,9 +1,9 @@
-import urllib.parse   
+import urllib.parse  
 import streamlit as st
 from google import genai
-from google.genai import types 
+from google.genai import types
  
-import json    
+import json  
 import re
 import stripe   
 
@@ -2036,7 +2036,7 @@ def generer_pdf_sujet(texte_sujet):
         ligne = ligne.strip()
 
         correspondance = re.match(
-            r"^(Nom|Prénom|Classe|Date|Durée|Barème(?:\s+total)?|Chapitre|Niveau)\s*:\s*(.*)$", 
+            r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
             ligne,
             re.IGNORECASE
         )
@@ -3225,7 +3225,7 @@ Ne fournis aucune correction ni réponse.
 Réponds uniquement avec le sujet final en français.
 """
                     sujet = _appeler_gemini(
-                        instructions, 
+                        instructions,
                         contenu="Génère le sujet demandé."
                     )
                     st.text_area(
@@ -3233,86 +3233,326 @@ Réponds uniquement avec le sujet final en français.
                         sujet or "",
                         height=500
                    ) 
+
                     if sujet and sujet.strip():
 
-                      
+                        prompt_verification = f"""
 
- 
-                     prompt_verification = f"""
-Tu es un professeur expert en mathématiques et un vérificateur
-rigoureux de sujets d'évaluation.
+                        
+                    
+Tu es un inspecteur pédagogique expert en mathématiques,
+spécialisé dans les programmes officiels français du collège
+et du lycée.
 
+IMPORTANT :
+Effectue tous les calculs en interne pour vérifier le sujet.
+Ne révèle JAMAIS les solutions dans ton rapport.
+
+INFORMATIONS DU SUJET :
 NIVEAU : {niveau}
 CHAPITRE : {chapitre}
 TYPE : {type_sujet}
 DIFFICULTÉ : {difficulte}
 DURÉE : {duree}
 
-MISSION :
-
-Analyse intégralement le sujet fourni.
-Résous mentalement chaque exercice pour vérifier son exactitude.
-Ces résolutions sont strictement internes et ne doivent jamais
-apparaître dans ta réponse.
-
-VÉRIFICATIONS OBLIGATOIRES :
-- Exactitude de tous les calculs.
-- Exactitude des énoncés et des données.
-- Cohérence entre les questions.
-- Adaptation au niveau scolaire demandé.
-- Barème total exactement égal à 20 points.
-- Absence de questions ambiguës ou impossibles.
-- Exactitude des formules mathématiques.
-
-CORRECTIONS :
-- Corrige toutes les erreurs réellement détectées.
-- Conserve les exercices et leur structure.
-- Ne change pas le niveau ni le chapitre.
-- Ne crée pas de nouvelles questions sans nécessité.
-- N'invente jamais de données manquantes.
-- Ne fournis aucune réponse aux exercices.
-- Ne rédige aucun corrigé destiné aux élèves.
-
-NOTATION MATHÉMATIQUE :
-- Utilise exclusivement un seul $...$ pour les formules.
-- N'utilise jamais $$, \\(...\\) ou \\[...\\].
-- Encadre entièrement chaque expression mathématique.
-
-SI UNE ERREUR EST IMPOSSIBLE À CORRIGER :
-Ne devine jamais une donnée manquante.
-Conserve le problème non résolu pour qu'il soit détecté
-par la deuxième vérification indépendante.
-
-FORMAT DE RÉPONSE :
-Retourne uniquement le sujet complet corrigé.
-Aucun rapport d'analyse.
-Aucune explication.
-Aucune solution.
-Aucun corrigé.
-Ne commence pas par « SUJET CONFORME ».
-"""
-
-
-                   with st.spinner(
-        "🔍 Première vérification mathématique et pédagogique..."
-    ):
-
-        sujet_verifie = _appeler_gemini(
-            prompt_verification,
-            contenu=f"""
-SUJET À ANALYSER ET À CORRIGER :
-
+SUJET À VÉRIFIER :
 {sujet}
 
-MISSION OBLIGATOIRE :
+==================================================
+MISSION : VÉRIFICATION COMPLÈTE
+==================================================
+
+Vérifie :
+1. Toutes les expressions algébriques.
+2. Toutes les dérivées et primitives.
+3. Toutes les équations et inéquations.
+4. Les tableaux de signes et de variations.
+5. Les extremums et les valeurs aux bornes.
+6. Les unités et les arrondis.
+7. La cohérence des questions.
+8. La conformité au programme officiel.
+9. Le niveau de difficulté et la durée.
+10. La cohérence du barème.
+
+Pour chaque erreur :
+- Indique l'exercice et la question.
+- Cite le passage incorrect.
+- Explique la nature de l'erreur.
+- Propose une formulation corrigée.
+- Ne donne jamais la solution de l'exercice.
+
+==================================================
+INTERDICTION ABSOLUE
+==================================================
+
+Ne donne aucune réponse aux questions.
+Ne fournis aucun calcul de résolution.
+Ne donne aucun résultat numérique demandé aux élèves.
+Ne rédige aucune correction d'exercice.
+Ne remplis aucun tableau de signes ou de variations.
+
+==================================================
+FORMAT DU RAPPORT
+==================================================
+
+Commence par un seul statut :
+
+SUJET CONFORME
+SUJET À CORRIGER
+SUJET NON CONFORME
+
+Puis présente :
+
+1. BILAN GÉNÉRAL
+2. ERREURS MATHÉMATIQUES DÉTECTÉES
+3. ERREURS PÉDAGOGIQUES DÉTECTÉES
+4. CORRECTIONS PROPOSÉES
+5. VÉRIFICATION DU BARÈME
+6. CONCLUSION FINALE
+
+Ne valide jamais un sujet comportant une erreur importante.
+
+      
+                    
+MISSION 1 : VÉRIFICATION MATHÉMATIQUE APPROFONDIE
+==================================================
+
+Vérifie rigoureusement chaque question du sujet.
+
+Effectue mentalement ou en interne tous les calculs
+nécessaires, sans jamais afficher les réponses.
+
+Contrôle notamment :
+
+1. Les expressions algébriques.
+2. Les développements et factorisations.
+3. Les dérivées et primitives.
+4. Les équations et inéquations.
+5. Les ensembles de solutions.
+6. Les tableaux de signes.
+7. Les tableaux de variations.
+8. Les extremums.
+9. Les limites.
+10. Les unités et les arrondis.
+11. Les valeurs aux bornes des intervalles.
+12. La cohérence des résultats entre les questions.
+
+INTERDICTION :
+Ne jamais écrire les résultats des calculs demandés
+aux élèves.
+
+==================================================
+MISSION 2 : DÉTECTION DES CONTRADICTIONS
+==================================================
+
+Vérifie les données numériques, les indications,
+les hypothèses, les intervalles, les questions,
+les barèmes et les notations mathématiques.
+
+Vérifie également les questions qui dépendent
+d'une donnée ou d'un résultat précédent.
+
+Détecte les erreurs de notation pouvant modifier
+le sens mathématique d'une question.
+
+==================================================
+MISSION 3 : VÉRIFICATION DU PROGRAMME OFFICIEL
+==================================================
+
+Vérifie que chaque notion utilisée correspond
+au programme officiel du niveau indiqué.
+
+Contrôle particulièrement :
+
+- Les notions autorisées à ce niveau.
+- Les notions hors programme.
+- Les prérequis nécessaires.
+- Les méthodes de résolution exigibles.
+- La difficulté réelle des questions.
+
+Ne considère jamais une notion comme étant au programme
+sans justification suffisante.
+
+Si tu n'es pas certain de la conformité d'une notion,
+signale cette incertitude.
+
+==================================================
+MISSION 4 : VÉRIFICATION PÉDAGOGIQUE
+==================================================
+
+Vérifie :
+
+1. L'adaptation au niveau des élèves.
+2. La cohérence avec le chapitre.
+3. La progression de difficulté.
+4. La clarté des consignes.
+5. La pertinence des questions.
+6. La durée estimée.
+7. La répartition des points.
+8. L'équilibre entre les exercices.
+9. La qualité de la rédaction.
+10. L'absence d'ambiguïté.
+
+==================================================
+
+MISSION 5 : DÉTECTION ET CORRECTION DES ERREURS
+==================================================
+
+Analyse intégralement le sujet.
+
+Vérifie obligatoirement :
+
+1. LES ERREURS MATHÉMATIQUES
+- Formules incorrectes.
+- Dérivées incorrectes.
+- Limites incorrectes.
+- Calculs erronés dans les données.
+- Propriétés mathématiques fausses.
+- Questions impossibles ou ambiguës.
+- Incohérences entre les hypothèses et les questions.
+
+2. LES ERREURS PÉDAGOGIQUES
+- Questions mal formulées.
+- Consignes ambiguës.
+- Données manquantes.
+- Niveau scolaire inadapté.
+- Difficulté incohérente avec le chapitre.
+
+3. LES ERREURS DE FRANÇAIS
+- Orthographe.
+- Grammaire.
+- Conjugaison.
+- Accords.
+- Ponctuation.
+- Formulations incorrectes.
+
+4. LA NOTATION MATHÉMATIQUE
+
+Toutes les expressions mathématiques doivent être encadrées par $...$.
+
+
+Exemples :
+
+g(t) = 10e^{{-0,2t}}
+doit devenir :
+$g(t)=10e^{{-0,2t}}$
+
+f(x) = (2x - 3)e^x
+doit devenir :
+$f(x)=(2x-3)e^x$
+
+Conserve les virgules décimales françaises.
+Ne modifie jamais le sens des formules.
+Ne laisse aucune formule mathématique hors des délimiteurs $...$.
+
+POUR CHAQUE ERREUR :
+
+1. Indique l'exercice et la question.
+2. Cite uniquement le passage problématique.
+3. Explique la nature de l'erreur.
+4. Explique pourquoi il pose problème.
+5. Propose une correction.
+6. Vérifie que la correction ne crée pas une nouvelle erreur.
+
+INTERDICTION ABSOLUE :
+
+Ne donne jamais :
+- La réponse aux questions.
+- Le résultat des calculs demandés.
+- Les étapes de résolution.
+- Une démonstration complète.
+- Les solutions recherchées.
+- Un tableau de variations rempli.
+- Un tableau de signes rempli.
+- La correction intégrale des exercices.
+
+==================================================
+MISSION 6 : VÉRIFICATION DU BARÈME
+==================================================
+
+Vérifie :
+
+- Le total des points.
+- La somme des points de chaque exercice.
+- La répartition des points par question.
+- La cohérence entre le travail demandé et les points attribués.
+- La cohérence entre la durée et le travail demandé.
+
+Effectue réellement les additions nécessaires.
+
+Signale toute incohérence.
+Ne modifie jamais le barème sans expliquer pourquoi.
+
+==================================================
+MISSION 7 : CONTRÔLE FINAL
+==================================================
+
+Effectue une dernière vérification complète.
+
+Vérifie :
+- Le niveau scolaire.
+- Le chapitre.
+- Les mathématiques.
+- La pédagogie.
+- L'orthographe.
+- La notation mathématique.
+- Le barème.
+- Les figures.
+- La cohérence générale du sujet.
+
+Ne déclare jamais un sujet conforme si une erreur importante subsiste.
+
+Si une vérification est impossible, indique-le clairement.
+
+N'invente jamais une validation.
+
+==================================================
+FORMAT DE RÉPONSE OBLIGATOIRE
+==================================================
+
+Commence par UN SEUL statut :
+
+SUJET CONFORME
+SUJET À CORRIGER
+SUJET NON CONFORME
+
+Puis présente :
+
+1. BILAN GÉNÉRAL
+2. ERREURS MATHÉMATIQUES DÉTECTÉES
+3. ERREURS PÉDAGOGIQUES DÉTECTÉES
+4. ERREURS D'ORTHOGRAPHE ET DE NOTATION
+5. CORRECTIONS PROPOSÉES
+6. VÉRIFICATION DU BARÈME
+7. CONCLUSION FINALE
+
+Le rapport est destiné à l'enseignant.
+
+NE DONNE AUCUNE SOLUTION AUX EXERCICES.
+NE RÉSOUS AUCUNE QUESTION.
+NE TRANSFORME JAMAIS CE RAPPORT EN CORRIGÉ POUR LES ÉLÈVES.
+"""
+   
+
+                  
+                   
+                        with st.spinner(
+                            "🔍 Première vérification mathématique et pédagogique..."
+                        ):
+                            sujet_verifie = _appeler_gemini(
+                                prompt_verification,
+                               
+                                contenu="""
+Tu dois obligatoirement effectuer deux opérations :
 
 1. ANALYSER :
-Résous toutes les questions en interne et identifie
-toutes les erreurs mathématiques et pédagogiques.
+Résous toutes les questions et identifie toutes les erreurs
+mathématiques et pédagogiques.
 
 2. CORRIGER :
-Réécris intégralement le sujet en intégrant toutes
-les corrections nécessaires.
+Réécris intégralement le sujet en intégrant toutes les
+corrections nécessaires.                        
+                                
 
 RÈGLES :
 - Ne retourne pas un simple rapport.
@@ -3322,18 +3562,10 @@ RÈGLES :
 - Vérifie que le barème total reste cohérent.
 - Si une question est impossible à corriger sans inventer
   des données, signale-le.
-- Ne supprime aucune question.
-- Ne révèle pas les solutions dans le sujet final.
 
 Retourne le sujet complet corrigé.
 """
-        )
-
-
-                  
-                   
-                       
-                            
+                            )
 
                         if sujet_verifie and sujet_verifie.strip():
 
@@ -3585,8 +3817,8 @@ par une autre fonction de l'application.
         ):
 
             with st.spinner("⏳ Préparation du corrigé enseignant..."):
- 
-                 try:
+
+                try:
                     prompt = f"""
 Tu es un professeur expérimenté de mathématiques.
 
@@ -3922,23 +4154,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
