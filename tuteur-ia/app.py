@@ -5,7 +5,7 @@ from google.genai import types
 
 import json
 import re
-import stripe  
+import stripe   
 
 import io
 import os
@@ -2349,13 +2349,12 @@ def verifier_notation_maths(texte):
 
     # 1. Détection des délimiteurs interdits
     motifs_interdits = [
-        (r"(?<!\\)\$\$", "$$"),
+        (r"(?<!\\)\$\$+", "$$"),
         (r"(?<!\\)\\\(", r"\("),
         (r"(?<!\\)\\\)", r"\)"),
         (r"(?<!\\)\\\[", r"\["),
         (r"(?<!\\)\\\]", r"\]"),
-    ]
-
+    ] 
     for motif, nom in motifs_interdits:
         if re.search(motif, texte):
             erreurs.append(
