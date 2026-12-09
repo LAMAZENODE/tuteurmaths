@@ -2,7 +2,7 @@ import urllib.parse
 import streamlit as st
 from google import genai
 from google.genai import types
-
+ 
 import json  
 import re
 import stripe   
@@ -2104,6 +2104,7 @@ def generer_pdf_sujet(texte_sujet):
   
     for ligne in lignes:
         ligne = ligne.strip()
+                print("LIGNE PDF :", repr(ligne))
 
         if re.match(
             r"^\s*(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)(\s+total)?\s*:",
