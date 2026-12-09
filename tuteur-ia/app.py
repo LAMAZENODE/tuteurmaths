@@ -1,4 +1,4 @@
-import urllib.parse 
+import urllib.parse  
 import streamlit as st
 from google import genai
 from google.genai import types
@@ -2106,7 +2106,7 @@ def generer_pdf_sujet(texte_sujet):
         ligne = ligne.strip()
 
         if re.match(
-            r"^(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)\s*:",
+            r"^\s*(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)(\s+total)?\s*:",
             ligne,
             re.IGNORECASE
         ):
