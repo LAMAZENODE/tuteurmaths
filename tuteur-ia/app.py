@@ -5,7 +5,7 @@ from google.genai import types
 
 import json
 import re
-import stripe
+import stripe 
 
 import io
 import os
@@ -1171,14 +1171,14 @@ def generer_pdf_sujet(texte_sujet):
            texte = texte.replace(r"\mathbb{Z}", "ℤ")
            texte = texte.replace(r"\mathbb{Q}", "ℚ")
 
-          texte = texte.replace("otin", "∉")
-          texte = texte.replace("{0{,}5}", "0,5")
-          texte = texte.replace("{1{,}5}", "1,5")
+           texte = texte.replace("otin", "∉")
+           texte = texte.replace("{0{,}5}", "0,5")
+           texte = texte.replace("{1{,}5}", "1,5")
 
-          texte = re.sub(r"\\lim\b", "lim", texte)
-          texte = re.sub(r"\\left|\\right", "", texte)
+           texte = re.sub(r"\\lim\b", "lim", texte)
+           texte = re.sub(r"\\left|\\right", "", texte)
 
-          return texte
+           return texte
 
 
 
