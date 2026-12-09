@@ -1,7 +1,7 @@
 import urllib.parse  
 import streamlit as st
 from google import genai
-from google.genai import types
+from google.genai import types 
  
 import json   
 import re
@@ -1145,6 +1145,11 @@ def generer_pdf_sujet(texte_sujet):
     )
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
+    import matplotlib
+    matplotlib.use("Agg")
+
+    from matplotlib.mathtext import math_to_image
+    from matplotlib.font_manager import FontProperties
         # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
 
     import re
@@ -1179,6 +1184,59 @@ def generer_pdf_sujet(texte_sujet):
            texte = re.sub(r"\\left|\\right", "", texte)
 
            return texte
+    def convertir_formule_math(texte):
+        import re
+
+        def lire_accolade(chaine, debut):
+            if debut >= len(chaine) or chaine[debut] != "{":
+                return None, debut
+
+            niveau = 0
+
+            for i in range(debut, len(chaine)):
+                if chaine[i] == "{":
+                    niveau += 1
+                elif chaine[i] == "}":
+                    niveau -= 1
+
+                    if niveau == 0:
+                        return chaine[debut + 1:i], i + 1
+
+            return None, debut
+
+    def convertir_commandes(chaine):
+            resultat = ""
+            i = 0
+
+            while i < len(chaine):
+                if chaine.startswith(r"\frac", i) or chaine.startswith(r"\dfrac", i):
+                    commande = r"\dfrac" if chaine.startswith(r"\dfrac", i) else r"\frac"
+                    debut = i + len(commande)
+
+                    numerateur, fin = lire_accolade(chaine, debut)
+
+                    if numerateur is not None and fin < len(chaine):
+                        denominateur, fin2 = lire_accolade(chaine, fin)
+
+                        if denominateur is not None:
+                            resultat += (
+                                r"\frac{"
+                                + convertir_commandes(numerateur)
+                                + "}{"
+                                + convertir_commandes(denominateur)
+                                + "}"
+                            )
+                            i = fin2
+                            continue
+
+                resultat += chaine[i]
+                i += 1
+
+            return resultat
+
+        texte = convertir_commandes(texte)
+
+        return texte
 
 
 
