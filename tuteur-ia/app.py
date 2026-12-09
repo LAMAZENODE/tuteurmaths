@@ -2112,18 +2112,17 @@ def generer_pdf_sujet(texte_sujet):
         ):
             continue
 
-      # Supprimer les titres et en-têtes générés par Gemini
-if re.match(
-    r"^(ÉVALUATION DE MATHÉMATIQUES|SUJET D'ÉVALUATION|"
-    r"CONTRÔLE SUR LA FONCTION EXPONENTIELLE|"
-    r"CONTRÔLE DE MATHÉMATIQUES)\s*$",
-    ligne,
-    re.IGNORECASE
-):
-    continue 
+        # Supprimer les titres et en-têtes générés par Gemini
+        if re.match(
+            r"^(ÉVALUATION DE MATHÉMATIQUES|SUJET D'ÉVALUATION|"
+            r"CONTRÔLE SUR LA FONCTION EXPONENTIELLE|"
+            r"CONTRÔLE DE MATHÉMATIQUES)\s*$",
+            ligne,
+            re.IGNORECASE
+        ):
+            continue
 
         # Détection et création des figures géométriques
-
         if ligne.startswith("FIGURE_JSON:"):
             try:
                 donnees_figure = json.loads(
@@ -2142,11 +2141,13 @@ if re.match(
                     )
                 )
 
-            continue 
+            continue
 
         if not ligne:
             story.append(Spacer(1, 5))
             continue
+
+    
 
         # --------------------------------------------
         # TITRE PRINCIPAL
