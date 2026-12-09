@@ -3293,7 +3293,7 @@ Ne commence pas par « SUJET CONFORME ».
 """
 
 
-with st.spinner(
+ with st.spinner(
     "🔍 Première vérification mathématique et pédagogique..."
 ):
 
