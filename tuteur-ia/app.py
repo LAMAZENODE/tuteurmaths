@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai
 from google.genai import types
  
-import json  
+import json   
 import re
 import stripe   
 
@@ -2036,7 +2036,7 @@ def generer_pdf_sujet(texte_sujet):
         ligne = ligne.strip()
 
         correspondance = re.match(
-            r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
+            r"^(Nom|Prénom|Classe|Date|Durée|Barème(?:\s+total)?|Chapitre|Niveau)\s*:\s*(.*)$", 
             ligne,
             re.IGNORECASE
         )
