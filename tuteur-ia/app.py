@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai
 from google.genai import types
  
-import json 
+import json  
 import re
 import stripe   
 
@@ -21,7 +21,8 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_RIGHT
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-
+from matplotlib.mathtext import math_to_image
+from reportlab.lib.utils import ImageReader
 # Cookie manager (optionnel)
 try:
     import extra_streamlit_components as stx
