@@ -1,9 +1,9 @@
-import urllib.parse 
+import urllib.parse  
 import streamlit as st
 from google import genai
 from google.genai import types
-
-import json 
+ 
+import json  
 import re
 import stripe   
 
@@ -2104,9 +2104,10 @@ def generer_pdf_sujet(texte_sujet):
   
     for ligne in lignes:
         ligne = ligne.strip()
+        print("LIGNE PDF :", repr(ligne))
 
         if re.match(
-            r"^(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)\s*:",
+            r"^\s*(Nom|Prénom|Classe|Date|Chapitre|Niveau|Durée|Barème)(\s+total)?\s*:",
             ligne,
             re.IGNORECASE
         ):
@@ -4153,3 +4154,23 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
