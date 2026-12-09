@@ -5,7 +5,7 @@ from google.genai import types
 
 import json
 import re
-import stripe 
+import stripe  
 
 import io
 import os
@@ -1549,28 +1549,30 @@ def generer_pdf_sujet(texte_sujet):
         keepWithNext=True
     )
 
-    # QUESTIONS
-    style_question = ParagraphStyle(
-        "Question",
-        fontName=font_normal,
-        fontSize=10,
-        leading=16,
-        textColor=colors.HexColor("#202833"),
-        leftIndent=8,
-        spaceBefore=4,
-        spaceAfter=8
-    )
+ 
+# QUESTIONS
+style_question = ParagraphStyle(
+    "Question",
+    fontName=font_normal,
+    fontSize=11,
+    leading=19,
+    textColor=colors.HexColor("#202833"),
+    leftIndent=10,
+    spaceBefore=7,
+    spaceAfter=13
+)
 
-    # TEXTE ORDINAIRE
-    style_normal = ParagraphStyle(
-        "Normal",
-        fontName=font_normal,
-        fontSize=9.5,
-        leading=15,
-        textColor=colors.HexColor("#252B35"),
-        spaceBefore=2,
-        spaceAfter=7
-    )
+# TEXTE ORDINAIRE
+style_normal = ParagraphStyle(
+    "Normal",
+    fontName=font_normal,
+    fontSize=10.5,
+    leading=18,
+    textColor=colors.HexColor("#252B35"),
+    spaceBefore=4,
+    spaceAfter=10
+)
+ 
 
     # INFORMATIONS DE L'ÉVALUATION
     style_info = ParagraphStyle(
