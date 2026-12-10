@@ -1,14 +1,14 @@
-import urllib.parse    
+import urllib.parse  
 import streamlit as st
 from google import genai
-from google.genai import types    
+from google.genai import types
  
-import json    
+import json  
 import re
 import stripe   
 
 import io
-import os
+import os 
 import time
 import random
 import datetime
@@ -1118,57 +1118,67 @@ def afficher_erreur_ia(api_error):
 
 
 
-    def lire_accolade(chaine, debut):
-        if debut >= len(chaine) or chaine[debut] != "{":
-            return None, debut
-
-        niveau = 0
-
-        for i in range(debut, len(chaine)):
-            if chaine[i] == "{":
-                niveau += 1
-            elif chaine[i] == "}":
-                niveau -= 1
-
-                if niveau == 0:
-                    return chaine[debut + 1:i], i + 1
-
-        return None, debut
-
-    def convertir_commandes(chaine):
-        resultat = ""
-        i = 0
-
-        while i < len(chaine):
-
-            if chaine.startswith(r"\dfrac", i) or chaine.startswith(r"\frac", i):
-
-                commande = r"\dfrac" if chaine.startswith(r"\dfrac", i) else r"\frac"
-                debut = i + len(commande)
-
-                numerateur, fin = lire_accolade(chaine, debut)
-
-                if numerateur is not None:
-                    denominateur, fin2 = lire_accolade(chaine, fin)
-
-                    if denominateur is not None:
-                        resultat += (
-                            r"\frac{"
-                            + convertir_commandes(numerateur)
-                            + "}{"
-                            + convertir_commandes(denominateur)
-                            + "}"
-                        )
-
-                        i = fin2
-                        continue
-
-            resultat += chaine[i]
-            i += 1
-
-        return resultat
 
 
+
+def generer_pdf_sujet(texte_sujet):
+    from xml.sax.saxutils import escape
+
+
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import cm
+    from reportlab.lib.styles import (
+        getSampleStyleSheet,
+        ParagraphStyle
+    )
+    from reportlab.platypus import (
+        SimpleDocTemplate,
+        Paragraph,
+        Spacer,
+        HRFlowable,
+        KeepTogether,
+        Flowable,
+        Table,
+        TableStyle
+    )
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+        # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
+
+    import re
+    
+    def convertir_latex_pdf(texte):
+
+           texte = texte.replace(r"\sqrt{", "√(")
+           texte = texte.replace(r"\times", "×")
+           texte = texte.replace(r"\cdot", "·")
+           texte = texte.replace(r"\infty", "∞")
+           texte = texte.replace(r"\neq", "≠")
+           texte = texte.replace(r"\leqslant", "≤")
+           texte = texte.replace(r"\leq", "≤")
+           texte = texte.replace(r"\le", "≤")
+           texte = texte.replace(r"\geq", "≥")
+           texte = texte.replace(r"\ge", "≥")
+           texte = texte.replace(r"\pi", "π")
+           texte = texte.replace(r"\ln", "ln")
+           texte = texte.replace(r"\log", "log")
+           texte = texte.replace(r"\to", "→")
+           texte = texte.replace(r"\rightarrow", "→")
+           texte = texte.replace(r"\mathbb{R}", "ℝ")
+           texte = texte.replace(r"\mathbb{N}", "ℕ")
+           texte = texte.replace(r"\mathbb{Z}", "ℤ")
+           texte = texte.replace(r"\mathbb{Q}", "ℚ")
+
+           texte = texte.replace("otin", "∉")
+           texte = texte.replace("{0{,}5}", "0,5")
+           texte = texte.replace("{1{,}5}", "1,5")
+
+           texte = re.sub(r"\\lim\b", "lim", texte)
+           texte = re.sub(r"\\left|\\right", "", texte)
+
+           return texte
 
 
 
@@ -2248,8 +2258,7 @@ def afficher_erreur_ia(api_error):
             ligne,
             re.IGNORECASE
         ):
-            contenu = convertir_formule_math(ligne)
-            contenu = convertir_latex_pdf(contenu)
+            contenu = convertir_latex_pdf(ligne)
             contenu = escape(contenu)
 
             # Conserver le gras Markdown
@@ -2279,8 +2288,7 @@ def afficher_erreur_ia(api_error):
         # TEXTE ORDINAIRE
         # --------------------------------------------
 
-        contenu = convertir_formule_math(ligne)
-        contenu = convertir_latex_pdf(contenu)
+        contenu = convertir_latex_pdf(ligne)
         contenu = escape(contenu)
 
         contenu = re.sub(
@@ -3789,7 +3797,6 @@ par une autre fonction de l'application.
         pdf_sujet = generer_pdf_sujet(
             st.session_state.sujet_genere
         )
-        st.write("Type du PDF :", type(pdf_sujet))
 
         st.download_button(
             "📥 Télécharger le sujet en PDF",
@@ -4147,3 +4154,23 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
