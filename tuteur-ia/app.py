@@ -1,7 +1,7 @@
 import urllib.parse  
 import streamlit as st
 from google import genai
-from google.genai import types
+from google.genai import types 
  
 import json  
 import re
@@ -583,12 +583,8 @@ def generer_pdf(texte_correction, enonce_exercice):
        ):
           texte = texte.replace(ancien, nouveau)
 
-        # Fractions simples
-        texte = re.sub(
-            r'\\frac\{([^{}]+)\}\{([^{}]+)\}',
-            r'(\1)/(\2)',
-            texte
-        )
+     
+     
 
         # Racines carrées simples
         texte = re.sub(
@@ -1148,40 +1144,110 @@ def generer_pdf_sujet(texte_sujet):
         # CONVERSION DES FORMULES MATHEMATIQUES POUR LE PDF
 
     import re
-    
+    import matplotlib.pyplot as plt
+    import tempfile
+    from PIL import Image
+
     def convertir_latex_pdf(texte):
 
-           texte = texte.replace(r"\sqrt{", "√(")
-           texte = texte.replace(r"\times", "×")
-           texte = texte.replace(r"\cdot", "·")
-           texte = texte.replace(r"\infty", "∞")
-           texte = texte.replace(r"\neq", "≠")
-           texte = texte.replace(r"\leqslant", "≤")
-           texte = texte.replace(r"\leq", "≤")
-           texte = texte.replace(r"\le", "≤")
-           texte = texte.replace(r"\geq", "≥")
-           texte = texte.replace(r"\ge", "≥")
-           texte = texte.replace(r"\pi", "π")
-           texte = texte.replace(r"\ln", "ln")
-           texte = texte.replace(r"\log", "log")
-           texte = texte.replace(r"\to", "→")
-           texte = texte.replace(r"\rightarrow", "→")
-           texte = texte.replace(r"\mathbb{R}", "ℝ")
-           texte = texte.replace(r"\mathbb{N}", "ℕ")
-           texte = texte.replace(r"\mathbb{Z}", "ℤ")
-           texte = texte.replace(r"\mathbb{Q}", "ℚ")
+        texte = texte.replace(r"\sqrt{", "√(")
+        texte = texte.replace(r"\times", "×")
+        texte = texte.replace(r"\cdot", "·")
+        texte = texte.replace(r"\infty", "∞")
+        texte = texte.replace(r"\neq", "≠")
+        texte = texte.replace(r"\leqslant", "≤")
+        texte = texte.replace(r"\leq", "≤")
+        texte = texte.replace(r"\le", "≤")
+        texte = texte.replace(r"\geq", "≥")
+        texte = texte.replace(r"\ge", "≥")
+        texte = texte.replace(r"\pi", "π")
+        texte = texte.replace(r"\ln", "ln")
+        texte = texte.replace(r"\log", "log")
+        texte = texte.replace(r"\to", "→")
+        texte = texte.replace(r"\rightarrow", "→")
+        texte = texte.replace(r"\mathbb{R}", "ℝ")
+        texte = texte.replace(r"\mathbb{N}", "ℕ")
+        texte = texte.replace(r"\mathbb{Z}", "ℤ")
+        texte = texte.replace(r"\mathbb{Q}", "ℚ")
 
-           texte = texte.replace("otin", "∉")
-           texte = texte.replace("{0{,}5}", "0,5")
-           texte = texte.replace("{1{,}5}", "1,5")
+        texte = texte.replace("otin", "∉")
+        texte = texte.replace("{0{,}5}", "0,5")
+        texte = texte.replace("{1{,}5}", "1,5")
 
-           texte = re.sub(r"\\lim\b", "lim", texte)
-           texte = re.sub(r"\\left|\\right", "", texte)
+        texte = re.sub(r"\\lim\b", "lim", texte)
+        texte = re.sub(r"\\left|\\right", "", texte)
 
-           return texte
+        return texte
 
 
+    def preparer_fractions_pdf(texte):
 
+        images = {}
+
+        def creer_fraction(match):
+
+            numerateur = match.group(1)
+            denominateur = match.group(2)
+
+            fig, ax = plt.subplots(figsize=(0.35, 0.45), dpi=150)
+            ax.axis("off")
+
+            ax.text(
+                0.5, 0.5,
+                rf"$\frac{{{numerateur}}}{{{denominateur}}}$",
+                ha="center",
+                va="center",
+                fontsize=14
+            )
+
+            fichier = tempfile.NamedTemporaryFile(
+                suffix=".png",
+                delete=False
+            )
+            chemin = fichier.name
+            fichier.close()
+
+            fig.savefig(
+                chemin,
+                transparent=True,
+                bbox_inches="tight",
+                pad_inches=0.02,
+                dpi=150
+            )
+
+            plt.close(fig)
+
+            with Image.open(chemin) as image:
+                largeur = image.width * 72 / 150
+                hauteur = image.height * 72 / 150
+
+            identifiant = f"FRACTIONPDF{len(images)}TOKEN"
+
+            images[identifiant] = (
+                f'<img src="{chemin}" '
+                f'width="{largeur:.1f}" '
+                f'height="{hauteur:.1f}" '
+                f'valign="middle"/>'
+            )
+
+            return identifiant
+
+        texte = re.sub(
+            r'\\(?:d)?frac\{([^{}]+)\}\{([^{}]+)\}',
+            creer_fraction,
+            texte
+        )
+
+        texte = re.sub(
+            r'\(([^()]+)\)/\(([^()]+)\)',
+            creer_fraction,
+            texte
+        )
+
+        return texte, images
+
+  
+ 
     # ------------------------------------------------
     # DESSIN DES FIGURES GÉOMÉTRIQUES
     # ------------------------------------------------
@@ -1667,21 +1733,15 @@ def generer_pdf_sujet(texte_sujet):
     )
 
     # --------------------------------------------
+       # --------------------------------------------
     # FRACTIONS
     # --------------------------------------------
 
     texte = re.sub(
-        r"\\frac\{([^{}]+)\}\{([^{}]+)\}",
+        r"\\(?:dfrac|frac|tfrac|cfrac)\{([^{}]+)\}\{([^{}]+)\}",
         r"(\1)/(\2)",
         texte
     )
-
-    texte = re.sub(
-        r"\\dfrac\{([^{}]+)\}\{([^{}]+)\}",
-        r"(\1)/(\2)",
-        texte
-    )
-
     # --------------------------------------------
     # RACINES CARREES
     # --------------------------------------------
@@ -2259,7 +2319,11 @@ def generer_pdf_sujet(texte_sujet):
             re.IGNORECASE
         ):
             contenu = convertir_latex_pdf(ligne)
-            contenu = escape(contenu)
+           contenu, images_fractions = preparer_fractions_pdf(contenu)
+           contenu = escape(contenu)
+
+          for identifiant, balise_image in images_fractions.items():
+              contenu = contenu.replace(identifiant, balise_image)
 
             # Conserver le gras Markdown
             contenu = re.sub(
