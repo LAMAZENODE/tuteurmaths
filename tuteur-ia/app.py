@@ -2322,8 +2322,8 @@ def generer_pdf_sujet(texte_sujet):
             contenu, images_fractions = preparer_fractions_pdf(contenu)
             contenu = escape(contenu)
 
-           for identifiant, balise_image in images_fractions.items():
-               contenu = contenu.replace(identifiant, balise_image)
+            for identifiant, balise_image in images_fractions.items():
+                contenu = contenu.replace(identifiant, balise_image)
 
             # Conserver le gras Markdown
             contenu = re.sub(
