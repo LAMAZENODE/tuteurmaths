@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai
 from google.genai import types 
   
-import json  
+import json   
 import re
 import stripe   
 
@@ -1970,12 +1970,13 @@ def generer_pdf_sujet(texte_sujet):
             return contenu.translate(exposants)
 
         return "^(" + contenu + ")"
+ texte = re.sub(
+    r'\(((?:[^()]|\([^()]*\))*)\)/\(((?:[^()]|\([^()]*\))*)\)',
+    creer_fraction,
+    texte
+   )
 
-    texte = re.sub(
-        r"\^\{([^{}]+)\}",
-        convertir_exposant,
-        texte
-    )
+  
 
     texte = re.sub(r"\\(?:left|right)", "", texte)
     texte = re.sub(r"\\[()\[\]]", "", texte)
