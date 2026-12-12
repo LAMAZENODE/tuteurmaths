@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types 
   
 import json   
-import re
+import re 
 import stripe   
 
 import io
@@ -3098,14 +3098,19 @@ def verifier_derives_sujet_sympy(texte_sujet):
             )
             continue
 
-        derivee_reelle = sp.diff(
-            fonctions[nom],
-            sp.Symbol("x")
-        )
+    derivee_reelle = sp.diff(
+       fonctions[nom],
+       sp.Symbol("x")
+)
 
-        difference = sp.simplify(
-            derivee_reelle - derivee_annoncee
-        )
+   difference = sp.simplify(
+       sp.together(derivee_reelle - derivee_annoncee)
+)
+
+  print("FONCTION DE DÉPART :", fonctions[nom])
+  print("DÉRIVÉE CALCULÉE :", derivee_reelle)
+  print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
+  print("DIFFÉRENCE FINALE :", difference)
 
         if difference != 0:
             erreurs.append(
