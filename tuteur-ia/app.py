@@ -3098,19 +3098,19 @@ def verifier_derives_sujet_sympy(texte_sujet):
             )
             continue
 
-    derivee_reelle = sp.diff(
-       fonctions[nom],
-       sp.Symbol("x")
-)
+        derivee_reelle = sp.diff(
+            fonctions[nom],
+            sp.Symbol("x")
+        )
 
-    difference = sp.simplify(
-       sp.together(derivee_reelle - derivee_annoncee)
-)
+        difference = sp.simplify(
+            sp.together(derivee_reelle - derivee_annoncee)
+        )
 
-    print("FONCTION DE DÉPART :", fonctions[nom])
-    print("DÉRIVÉE CALCULÉE :", derivee_reelle)
-    print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
-    print("DIFFÉRENCE FINALE :", difference)
+        print("FONCTION DE DÉPART :", fonctions[nom])
+        print("DÉRIVÉE CALCULÉE :", derivee_reelle)
+        print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
+        print("DIFFÉRENCE FINALE :", difference)
 
         if difference != 0:
             erreurs.append(
@@ -3122,6 +3122,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
     return len(erreurs) == 0, erreurs
 
+   
 def afficher_generateur_sujet():
 
     if "ouvrir_generateur_sujet" not in st.session_state:
