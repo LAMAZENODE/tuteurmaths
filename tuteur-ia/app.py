@@ -1970,10 +1970,10 @@ def generer_pdf_sujet(texte_sujet):
             return contenu.translate(exposants)
 
         return "^(" + contenu + ")"
- texte = re.sub(
-    r'\(((?:[^()]|\([^()]*\))*)\)/\(((?:[^()]|\([^()]*\))*)\)',
-    creer_fraction,
-    texte
+   texte = re.sub(
+        r'\(((?:[^()]|\([^()]*\))*)\)/\(((?:[^()]|\([^()]*\))*)\)',
+        creer_fraction,
+        texte
    )
 
   
