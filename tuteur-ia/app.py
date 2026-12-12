@@ -3103,7 +3103,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
        sp.Symbol("x")
 )
 
-   difference = sp.simplify(
+    difference = sp.simplify(
        sp.together(derivee_reelle - derivee_annoncee)
 )
 
