@@ -3107,10 +3107,10 @@ def verifier_derives_sujet_sympy(texte_sujet):
        sp.together(derivee_reelle - derivee_annoncee)
 )
 
-   print("FONCTION DE DÉPART :", fonctions[nom])
-   print("DÉRIVÉE CALCULÉE :", derivee_reelle)
-   print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
-   print("DIFFÉRENCE FINALE :", difference)
+    print("FONCTION DE DÉPART :", fonctions[nom])
+    print("DÉRIVÉE CALCULÉE :", derivee_reelle)
+    print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
+    print("DIFFÉRENCE FINALE :", difference)
 
         if difference != 0:
             erreurs.append(
