@@ -2,7 +2,7 @@ import urllib.parse
 import streamlit as st
 from google import genai
 from google.genai import types 
- 
+  
 import json  
 import re
 import stripe   
@@ -2108,14 +2108,15 @@ def generer_pdf_sujet(texte_sujet):
 
     lignes = lignes_sujet
 
-    # Informations de l'évaluation
-    nom = informations.get("nom", "........................")
-    prenom = informations.get("prénom", "........................")
-    classe = informations.get("classe", "........................")
-    date = informations.get("date", "........................")
-    duree = informations.get("durée", "1 heure")
-    bareme = informations.get("barème", "20 points")
-    chapitre = informations.get("chapitre", "")
+# Informations de l'évaluation
+nom = informations.get("nom", "........................")
+prenom = informations.get("prénom", "........................")
+classe = informations.get("classe", "........................")
+date = informations.get("date", "........................")
+duree = informations.get("durée", "1 heure")
+bareme = informations.get("barème", "20 points")
+chapitre = informations.get("chapitre", "")
+niveau = informations.get("niveau", classe)
 
     story.append(Paragraph(
         "ÉVALUATION DE MATHÉMATIQUES",
