@@ -1,7 +1,7 @@
 import urllib.parse  
 import streamlit as st
 from google import genai 
-from google.genai import types 
+from google.genai import types  
    
 import json     
 import re  
@@ -4432,13 +4432,7 @@ elif not est_abonne:
         st.write("---")
         st.markdown(f"##### {t('testimonials_title')}")
         st.info(t("testimonial_text"))
-    # Générateur toujours accessible après vérification de l'email
-    if st.session_state.get("email_verifie"):
-
-       afficher_generateur_sujet()
-
-       afficher_exercices_entrainement()
-        
+ 
 
     # Cas A : Une correction est déjà en cours
     if "etape_actuelle" in st.session_state:
@@ -4498,6 +4492,10 @@ elif not est_abonne:
     else:
 
         st.success(t("email_verified"))
+       # Outils gratuits après vérification de l'email
+       afficher_generateur_sujet()
+
+       afficher_exercices_entrainement()
 
 
         # Afficher la question gratuite si le générateur est fermé
