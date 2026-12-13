@@ -3,8 +3,8 @@ import streamlit as st
 from google import genai
 from google.genai import types 
   
-import json  
-import re
+import json   
+import re 
 import stripe   
 
 import io
@@ -1970,12 +1970,13 @@ def generer_pdf_sujet(texte_sujet):
             return contenu.translate(exposants)
 
         return "^(" + contenu + ")"
-
-    texte = re.sub(
-        r"\^\{([^{}]+)\}",
-        convertir_exposant,
+        texte = re.sub(
+        r'\(((?:[^()]|\([^()]*\))*)\)/\(((?:[^()]|\([^()]*\))*)\)',
+        creer_fraction,
         texte
-    )
+   )
+
+  
 
     texte = re.sub(r"\\(?:left|right)", "", texte)
     texte = re.sub(r"\\[()\[\]]", "", texte)
@@ -3103,8 +3104,13 @@ def verifier_derives_sujet_sympy(texte_sujet):
         )
 
         difference = sp.simplify(
-            derivee_reelle - derivee_annoncee
+            sp.together(derivee_reelle - derivee_annoncee)
         )
+
+        print("FONCTION DE DÉPART :", fonctions[nom])
+        print("DÉRIVÉE CALCULÉE :", derivee_reelle)
+        print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
+        print("DIFFÉRENCE FINALE :", difference)
 
         if difference != 0:
             erreurs.append(
@@ -3116,6 +3122,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
     return len(erreurs) == 0, erreurs
 
+   
 def afficher_generateur_sujet():
 
     if "ouvrir_generateur_sujet" not in st.session_state:
@@ -4219,3 +4226,27 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
