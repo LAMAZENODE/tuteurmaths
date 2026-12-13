@@ -4481,7 +4481,7 @@ elif not est_abonne:
                 st.error(t("email_invalid"))
 
             elif email_deja_utilise(email_clean):
-                st.error(t("email_already_used"))
+                st.error(t("email_already_used")) 
 
             else:
                 st.session_state.email_verifie = email_clean
@@ -4491,12 +4491,11 @@ elif not est_abonne:
     # Cas D : Email vérifié, accès gratuit
     else:
 
-        st.success(t("email_verified"))
-       # Outils gratuits après vérification de l'email
-         afficher_generateur_sujet()
+               st.success(t("email_verified"))
 
-         afficher_exercices_entrainement()
-
+        # Outils gratuits après vérification de l'email
+        afficher_generateur_sujet()
+        afficher_exercices_entrainement()
 
         # Afficher la question gratuite si le générateur est fermé
         if not st.session_state.get("ouvrir_generateur_sujet", False):
