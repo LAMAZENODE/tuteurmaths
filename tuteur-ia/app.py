@@ -4493,9 +4493,9 @@ elif not est_abonne:
 
         st.success(t("email_verified"))
        # Outils gratuits après vérification de l'email
-       afficher_generateur_sujet()
+         afficher_generateur_sujet()
 
-       afficher_exercices_entrainement()
+         afficher_exercices_entrainement()
 
 
         # Afficher la question gratuite si le générateur est fermé
