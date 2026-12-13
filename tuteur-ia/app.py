@@ -8,7 +8,7 @@ import re
 import stripe   
 
 import io
-import os 
+import os  
 import time
 import random
 import datetime
@@ -4375,8 +4375,7 @@ elif not est_abonne:
     # Générateur toujours accessible après vérification de l'email
     if st.session_state.get("email_verifie"):
         afficher_generateur_sujet()
-        # Exercices d'entraînement indépendants
-        afficher_exercices_entrainement()
+        
 
     # Cas A : Une correction est déjà en cours
     if "etape_actuelle" in st.session_state:
@@ -4484,7 +4483,7 @@ elif not est_abonne:
                     st.rerun()
 
 
-
+            afficher_exercices_entrainement()
 
       
 
