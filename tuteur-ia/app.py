@@ -5,7 +5,7 @@ from google.genai import types
    
 import json     
 import re   
-import stripe    
+import stripe     
 
 import io
 import os  
@@ -4473,9 +4473,10 @@ elif not est_abonne:
 
         st.success(t("email_verified"))
 
-        # Outils gratuits après vérification de l'email
-        afficher_generateur_sujet()
-        afficher_exercices_entrainement()
+       # Outils gratuits après vérification de l'email
+       afficher_exercices_entrainement()
+
+       afficher_generateur_sujet()
 
         # Afficher la question gratuite si le générateur est fermé
         if not st.session_state.get("ouvrir_generateur_sujet", False):
