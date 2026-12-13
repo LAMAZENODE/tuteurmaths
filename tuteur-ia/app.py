@@ -971,7 +971,7 @@ def afficher_coach_interactif(exercice):
                      key=f"finish_{st.session_state.etape_actuelle}"):
             st.session_state.correction_terminee = True
             st.rerun() 
-   def afficher_exercices_entrainement():
+def afficher_exercices_entrainement():
 
     # Initialisation indépendante
     if "entrainement_ouvert" not in st.session_state:
