@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai
 from google.genai import types 
    
-import json    
+import json     
 import re  
 import stripe    
 
@@ -750,6 +750,50 @@ def _appeler_gemini(instructions, contenu="Génère l'étape demandée."):
                 raise
 
     raise derniere_erreur
+
+
+def extraire_enonce_fichier(fichiers_image=None, fichier_pdf=None):
+    instructions = """
+Tu es un assistant spécialisé en lecture de sujets de mathématiques.
+
+Lis attentivement les images ou le PDF transmis.
+Transcris fidèlement l'énoncé complet.
+Conserve les numéros, les questions, les données,
+les formules, les fractions et les symboles.
+
+Ne résous pas l'exercice.
+N'invente aucune donnée.
+Si une partie est illisible, signale-le clairement.
+
+Réponds uniquement avec l'énoncé retranscrit.
+"""
+
+    contenu = [
+        "Lis ce document et retranscris fidèlement son énoncé."
+    ]
+
+    if fichiers_image:
+        for fichier in fichiers_image:
+            contenu.append(
+                types.Part.from_bytes(
+                    data=fichier.getvalue(),
+                    mime_type=fichier.type
+                )
+            )
+
+    if fichier_pdf:
+        contenu.append(
+            types.Part.from_bytes(
+                data=fichier_pdf.getvalue(),
+                mime_type="application/pdf"
+            )
+        )
+
+    return _appeler_gemini(
+        instructions,
+        contenu=contenu
+    )
+
 
 
 # ============================================================
@@ -3943,8 +3987,14 @@ par une autre fonction de l'application.
 
                             if deuxieme_controle and deuxieme_controle.strip():
 
-                                 texte_final = deuxieme_controle.strip()
+                                texte_final = deuxieme_controle.strip()
+                                texte_final = texte_final.lstrip("\ufeff").strip()
 
+                           if texte_final.startswith("SUJET CONFORME"):
+                              sujet_accepte = texte_final[len("SUJET CONFORME"):].strip()
+
+                              if not sujet_accepte:
+                                 texte_final = "SUJET NON VALIDÉ\nLe sujet corrigé est absent." 
                                 
                                  if texte_final.startswith("SUJET CONFORME"):
 
@@ -4494,11 +4544,46 @@ elif not est_abonne:
             st.info(t("free_question_remaining"))
             st.write("---")
 
-            exercice_gratuit = st.text_area(
-                t("free_question_label"),
-                height=150,
-                key="free_question_input"
+           
+            mode_exercice = st.radio(
+                "Comment souhaitez-vous envoyer votre exercice ?",
+                [
+                    "✍️ Écrire une question",
+                    "📸 Scanner une photo",
+                    "📄 Importer un PDF"
+                ],
+                horizontal=True,
+                key="mode_exercice_gratuit"
             )
+
+            exercice_gratuit = ""
+            fichiers_image = None
+            fichier_pdf = None
+
+            if mode_exercice == "✍️ Écrire une question":
+
+                exercice_gratuit = st.text_area(
+                    t("free_question_label"),
+                    height=150,
+                    key="free_question_input"
+                )
+
+            elif mode_exercice == "📸 Scanner une photo":
+
+                fichiers_image = st.file_uploader(
+                    "📸 Photographiez ou importez votre exercice",
+                    type=["png", "jpg", "jpeg", "webp"],
+                    accept_multiple_files=True,
+                    key="photo_question_gratuite"
+                )
+
+            elif mode_exercice == "📄 Importer un PDF":
+
+                fichier_pdf = st.file_uploader(
+                    "📄 Importez votre sujet de mathématiques",
+                    type=["pdf"],
+                    key="pdf_question_gratuite"
+                )
 
             if st.button(
                 t("free_question_button"),
@@ -4507,32 +4592,60 @@ elif not est_abonne:
                 key="btn_free"
             ):
 
-                if not exercice_gratuit.strip():
-                    st.warning(t("warning_empty"))
+                if mode_exercice == "✍️ Écrire une question":
+                    if not exercice_gratuit.strip():
+                        st.warning(t("warning_empty"))
+                        st.stop()
+
+                    enonce_final = exercice_gratuit
 
                 else:
-                    sauvegarder_email(
-                        st.session_state.email_verifie
-                    )
+                    if mode_exercice == "📸 Scanner une photo":
+                        if not fichiers_image:
+                            st.warning("Veuillez ajouter une photo.")
+                            st.stop()
 
-                    st.session_state.free_question_used = True
+                    if mode_exercice == "📄 Importer un PDF":
+                        if fichier_pdf is None:
+                            st.warning("Veuillez sélectionner un PDF.")
+                            st.stop()
 
-                    if cookie_manager is not None:
-                        try:
-                            cookie_manager.set(
-                                "free_question_used",
-                                "1",
-                                expires_at=datetime.datetime.now()
-                                + datetime.timedelta(days=365)
+                    try:
+                        with st.spinner("Lecture de votre document..."):
+
+                            enonce_final = extraire_enonce_fichier(
+                                fichiers_image=fichiers_image,
+                                fichier_pdf=fichier_pdf
                             )
-                        except Exception:
-                            pass
 
-                    initialiser_session_pedago(exercice_gratuit)
-                    st.rerun()
+                        if not enonce_final or not enonce_final.strip():
+                            st.error("Impossible de lire le document.")
+                            st.stop()
 
+                    except Exception as e:
+                        st.error(f"Erreur lors de la lecture : {e}")
+                        st.stop()
 
-            
+                sauvegarder_email(
+                    st.session_state.email_verifie
+                )
+
+                st.session_state.free_question_used = True
+
+                if cookie_manager is not None:
+                    try:
+                        cookie_manager.set(
+                            "free_question_used",
+                            "1",
+                            expires_at=datetime.datetime.now()
+                            + datetime.timedelta(days=365)
+                        )
+                    except Exception:
+                        pass
+
+                initialiser_session_pedago(enonce_final)
+                st.rerun()
+
 
       
 
