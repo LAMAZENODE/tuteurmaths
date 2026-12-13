@@ -6,7 +6,7 @@ from google.genai import types
 import json     
 import re   
 import stripe     
-
+ 
 import io
 import os  
 import time
@@ -1026,6 +1026,7 @@ def afficher_exercices_entrainement():
 
     if "entrainement_correction" not in st.session_state:
         st.session_state.entrainement_correction = ""
+        st.session_state.entrainement_correction_exercice = ""
 
     if "entrainement_indices" not in st.session_state:
         st.session_state.entrainement_indices = {}
@@ -1151,7 +1152,184 @@ Réponds en français.
 
         st.markdown(
             st.session_state.entrainement_exercices
-        )                    
+        )   
+ st.markdown("### 🎯 Choisis ton exercice")
+
+if "entrainement_numero" not in st.session_state:
+    st.session_state.entrainement_numero = 1
+
+st.number_input(
+    "Numéro de l'exercice",
+    min_value=1,
+    step=1,
+    key="entrainement_numero"
+)
+
+if st.button("💡 Obtenir un indice", key="btn_indice_entrainement"):
+    st.session_state.entrainement_correction_exercice = "indice"
+
+if st.button("✅ Voir la correction", key="btn_correction_entrainement"):
+    st.session_state.entrainement_correction_exercice = "correction"
+
+
+        # ==========================================
+        # CHOIX DE L'EXERCICE
+        # ==========================================
+
+        exercice_choisi = st.selectbox(
+            "Choisissez l'exercice qui vous bloque :",
+            ["Exercice 1", "Exercice 2", "Exercice 3"],
+            key="entrainement_exercice_choisi"
+        )
+
+        col_indice, col_correction = st.columns(2)
+
+        # ==========================================
+        # BOUTON INDICE
+        # ==========================================
+
+        with col_indice:
+
+            if st.button(
+                "💡 Besoin d'un indice ?",
+                use_container_width=True,
+                key="btn_indice_entrainement"
+            ):
+
+                with st.spinner("Préparation de votre indice..."):
+
+                    prompt_indice = f"""
+Tu es un professeur de mathématiques.
+
+L'élève travaille sur des exercices de mathématiques.
+
+NIVEAU : {st.session_state.entrainement_niveau}
+CHAPITRE : {st.session_state.entrainement_chapitre}
+
+EXERCICES :
+{st.session_state.entrainement_exercices}
+
+EXERCICE CHOISI : {exercice_choisi}
+
+MISSION :
+Donne UN SEUL indice progressif pour aider l'élève.
+
+RÈGLES :
+- Ne donne pas la réponse.
+- Ne réalise pas les calculs à sa place.
+- Ne dévoile pas la solution.
+- Pose une question qui l'aide à réfléchir.
+- Utilise un langage adapté à son niveau.
+- Ne donne pas plusieurs indices simultanément.
+
+Réponds en français.
+Utilise $...$ pour les formules.
+"""
+
+                    try:
+                        indice = _appeler_gemini(
+                            prompt_indice,
+                            contenu="Donne un indice pédagogique pour cet exercice."
+                        )
+
+                        if indice and indice.strip():
+
+                            st.session_state.entrainement_indices[
+                                exercice_choisi
+                            ] = indice
+
+                        else:
+                            st.error("Impossible de générer l'indice.")
+
+                    except Exception as e:
+                        st.error(f"Erreur : {e}")
+
+        # AFFICHAGE DE L'INDICE
+
+        indice_actuel = st.session_state.entrainement_indices.get(
+            exercice_choisi
+        )
+
+        if indice_actuel:
+            st.info("💡 Votre indice")
+            st.markdown(indice_actuel)
+
+        # ==========================================
+        # BOUTON CORRECTION
+        # ==========================================
+
+        with col_correction:
+
+            if st.button(
+                "✅ Afficher la correction",
+                use_container_width=True,
+                key="btn_correction_entrainement"
+            ):
+
+                with st.spinner("Préparation de la correction..."):
+
+                    prompt_correction = f"""
+Tu es un professeur expérimenté de mathématiques.
+
+NIVEAU : {st.session_state.entrainement_niveau}
+CHAPITRE : {st.session_state.entrainement_chapitre}
+
+EXERCICES :
+{st.session_state.entrainement_exercices}
+
+EXERCICE À CORRIGER : {exercice_choisi}
+
+MISSION :
+Rédige la correction complète de cet exercice uniquement.
+
+Présente :
+1. Le rappel de cours nécessaire.
+2. La résolution détaillée étape par étape.
+3. Les calculs justifiés.
+4. La réponse finale clairement encadrée.
+5. Une vérification du résultat.
+
+Adapte la correction au niveau de l'élève.
+
+Réponds en français.
+Utilise $...$ pour les formules.
+"""
+
+                    try:
+                        correction = _appeler_gemini(
+                            prompt_correction,
+                            contenu="Rédige la correction complète de l'exercice choisi."
+                        )
+
+                        if correction and correction.strip():
+
+                            st.session_state.entrainement_correction = correction
+
+                            st.session_state.entrainement_correction_exercice = (
+                                exercice_choisi
+                            )
+
+                        else:
+                            st.error("Impossible de générer la correction.")
+
+                    except Exception as e:
+                        st.error(f"Erreur : {e}")
+
+        # AFFICHAGE DE LA CORRECTION
+
+        if (
+            st.session_state.entrainement_correction
+            and st.session_state.get(
+                "entrainement_correction_exercice"
+            ) == exercice_choisi
+        ):
+
+            st.success("✅ Correction de " + exercice_choisi)
+
+            st.markdown(
+                st.session_state.entrainement_correction
+            )
+
 
   
        
