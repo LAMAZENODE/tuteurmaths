@@ -10,7 +10,7 @@ import stripe
 import io
 import os  
 import time
-import random
+import random 
 import datetime
 if "sujet_genere" not in st.session_state:
     st.session_state.sujet_genere = ""
@@ -4474,9 +4474,9 @@ elif not est_abonne:
         st.success(t("email_verified"))
 
        # Outils gratuits après vérification de l'email
-         afficher_exercices_entrainement()
+          afficher_exercices_entrainement()
 
-         afficher_generateur_sujet()
+          afficher_generateur_sujet()
 
         # Afficher la question gratuite si le générateur est fermé
         if not st.session_state.get("ouvrir_generateur_sujet", False):
