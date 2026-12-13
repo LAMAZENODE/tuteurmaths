@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types 
   
 import json   
-import re 
+import re  
 import stripe   
 
 import io
@@ -3942,7 +3942,305 @@ Réponds en français.
                 key="download_correction_enseignant"
             )
   
-                        
+  
+def afficher_exercices_entrainement():
+
+    # Initialisation indépendante
+    if "entrainement_ouvert" not in st.session_state:
+        st.session_state.entrainement_ouvert = False
+
+    if "entrainement_exercices" not in st.session_state:
+        st.session_state.entrainement_exercices = ""
+
+    if "entrainement_correction" not in st.session_state:
+        st.session_state.entrainement_correction = ""
+
+    if "entrainement_indices" not in st.session_state:
+        st.session_state.entrainement_indices = {}
+
+    # Bouton principal
+    if st.button(
+        "✏️ Exercices d'entraînement",
+        use_container_width=True,
+        key="btn_exercices_entrainement"
+    ):
+        st.session_state.entrainement_ouvert = (
+            not st.session_state.entrainement_ouvert
+        )
+        st.rerun()
+
+    if not st.session_state.entrainement_ouvert:
+        return
+
+    st.markdown("---")
+    st.markdown("### 📚 Entraînez-vous en mathématiques")
+
+    with st.form("form_entrainement_math"):
+
+        niveau = st.selectbox(
+            "Votre niveau :",
+            [
+                "6ème", "5ème", "4ème", "3ème",
+                "Seconde", "Première", "Terminale"
+            ],
+            key="entrainement_niveau"
+        )
+
+        chapitre = st.text_input(
+            "Chapitre à travailler :",
+            placeholder="Exemple : Fonction affine",
+            key="entrainement_chapitre"
+        )
+
+        difficulte = st.selectbox(
+            "Difficulté :",
+            ["Facile", "Moyen", "Difficile"],
+            key="entrainement_difficulte"
+        )
+
+        generer = st.form_submit_button(
+            "🚀 Générer mes exercices",
+            use_container_width=True
+        )
+
+    # GÉNÉRATION DES EXERCICES
+    if generer:
+
+        if not chapitre.strip():
+            st.warning("Veuillez indiquer un chapitre.")
+
+        else:
+            try:
+                with st.spinner("Création des exercices..."):
+
+                    prompt = f"""
+Tu es un professeur de mathématiques expérimenté.
+
+NIVEAU : {niveau}
+CHAPITRE : {chapitre}
+DIFFICULTÉ : {difficulte}
+
+MISSION :
+
+Crée exactement 3 exercices progressifs
+adaptés au niveau scolaire demandé.
+
+Pour chaque exercice :
+
+1. Présente un énoncé complet et précis.
+2. Explique ce que l'élève doit chercher.
+3. Décompose la méthode de résolution
+   en étapes pédagogiques.
+4. Explique quelle propriété ou formule
+   peut être utilisée.
+5. Pose des questions pour guider la réflexion.
+6. Laisse l'élève effectuer lui-même les calculs.
+
+INTERDICTION ABSOLUE :
+
+- Ne donne aucune réponse finale.
+- Ne réalise aucun calcul à la place de l'élève.
+- Ne révèle aucun résultat numérique recherché.
+- Ne donne aucune solution complète.
+- Ne transforme pas les indications en corrigé.
+
+L'élève doit comprendre COMMENT résoudre
+chaque exercice sans connaître les réponses.
+
+NOTATION :
+Utilise exclusivement $...$ pour les formules
+mathématiques.
+
+Réponds en français.
+"""
+
+                    exercices = _appeler_gemini(
+                        prompt,
+                        contenu="Génère les trois exercices d'entraînement."
+                    )
+
+                    if exercices and exercices.strip():
+
+                        st.session_state.entrainement_exercices = exercices
+                        st.session_state.entrainement_correction = ""
+                        st.session_state.entrainement_indices = {}
+
+                    else:
+                        st.error("La génération des exercices a échoué.")
+
+            except Exception as e:
+                st.error(f"Erreur : {e}")
+
+    # AFFICHAGE DES EXERCICES
+    if st.session_state.entrainement_exercices:
+
+        st.markdown("---")
+        st.markdown("### ✏️ Vos exercices")
+
+        st.markdown(
+            st.session_state.entrainement_exercices
+        )
+
+        # CHOIX DE L'EXERCICE POUR OBTENIR UN INDICE
+        st.markdown("---")
+        st.markdown("### 💡 Besoin d'un indice ?")
+
+        numero = st.selectbox(
+            "Choisissez l'exercice qui vous bloque :",
+            [1, 2, 3],
+            key="entrainement_exercice_indice"
+        )
+
+        if st.button(
+            "💡 Obtenir un indice",
+            use_container_width=True,
+            key="btn_obtenir_indice"
+        ):
+
+            try:
+                indices = st.session_state.entrainement_indices
+
+                historique = indices.get(numero, [])
+
+                with st.spinner("Recherche d'un indice..."):
+
+                    prompt_indice = f"""
+Tu es un professeur de mathématiques.
+
+NIVEAU : {st.session_state.entrainement_niveau}
+CHAPITRE : {st.session_state.entrainement_chapitre}
+
+EXERCICES :
+{st.session_state.entrainement_exercices}
+
+L'élève est bloqué sur l'exercice numéro {numero}.
+
+INDICES DÉJÀ DONNÉS :
+{historique}
+
+MISSION :
+
+Donne UN nouvel indice progressif.
+
+Aide l'élève à comprendre la prochaine étape.
+
+Tu peux rappeler une propriété ou une formule
+et poser une question pour orienter sa réflexion.
+
+IMPORTANT :
+
+- Ne donne jamais la réponse.
+- Ne réalise pas les calculs.
+- Ne révèle pas le résultat final.
+- Ne répète pas les indices précédents.
+- Adapte l'aide au niveau de l'élève.
+
+Réponds en français.
+"""
+
+                    indice = _appeler_gemini(
+                        prompt_indice,
+                        contenu="Donne un nouvel indice pédagogique."
+                    )
+
+                    if indice and indice.strip():
+
+                        historique.append(indice.strip())
+                        indices[numero] = historique
+
+                        st.session_state.entrainement_indices = indices
+
+                    else:
+                        st.error("Impossible de produire un indice.")
+
+            except Exception as e:
+                st.error(f"Erreur : {e}")
+
+        # AFFICHAGE DES INDICES
+        for numero_exercice, liste_indices in (
+            st.session_state.entrainement_indices.items()
+        ):
+
+            st.markdown(
+                f"#### 💡 Indices de l'exercice {numero_exercice}"
+            )
+
+            for i, indice in enumerate(liste_indices, 1):
+
+                st.info(f"Indice {i} : {indice}")
+
+        # CORRECTION COMPLÈTE
+        st.markdown("---")
+        st.markdown("### ✅ Correction des exercices d'entraînement")
+
+        if st.button(
+            "📘 Afficher la correction complète",
+            use_container_width=True,
+            key="btn_correction_entrainement"
+        ):
+
+            try:
+                with st.spinner("Préparation des corrections..."):
+
+                    prompt_correction = f"""
+Tu es un professeur expérimenté de mathématiques.
+
+NIVEAU : {st.session_state.entrainement_niveau}
+CHAPITRE : {st.session_state.entrainement_chapitre}
+
+EXERCICES À CORRIGER :
+
+{st.session_state.entrainement_exercices}
+
+MISSION :
+
+Corrige intégralement les trois exercices.
+
+Pour chaque exercice, présente obligatoirement :
+
+1. RAPPEL DE L'ÉNONCÉ
+2. RAPPEL DE COURS
+3. MÉTHODE DE RÉSOLUTION
+4. RÉSOLUTION DÉTAILLÉE
+5. RÉPONSE FINALE
+6. VÉRIFICATION DU RÉSULTAT
+
+Explique chaque étape et chaque calcul.
+
+Vérifie rigoureusement les résultats.
+
+Adapte les explications au niveau scolaire.
+
+NOTATION :
+Utilise exclusivement $...$ pour les formules
+mathématiques.
+
+Réponds en français.
+"""
+
+                    correction = _appeler_gemini(
+                        prompt_correction,
+                        contenu="Corrige intégralement les trois exercices."
+                    )
+
+                    if correction and correction.strip():
+
+                        st.session_state.entrainement_correction = correction
+
+                    else:
+                        st.error("La correction n'a pas pu être générée.")
+
+            except Exception as e:
+                st.error(f"Erreur de correction : {e}")
+
+        if st.session_state.entrainement_correction:
+
+            st.success("✅ Les corrections sont disponibles.")
+
+            st.markdown(
+                st.session_state.entrainement_correction
+            )
+                      
 
        
                 
@@ -4077,6 +4375,8 @@ elif not est_abonne:
     # Générateur toujours accessible après vérification de l'email
     if st.session_state.get("email_verifie"):
         afficher_generateur_sujet()
+        # Exercices d'entraînement indépendants
+        afficher_exercices_entrainement()
 
     # Cas A : Une correction est déjà en cours
     if "etape_actuelle" in st.session_state:
