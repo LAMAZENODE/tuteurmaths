@@ -1,6 +1,6 @@
 import urllib.parse  
 import streamlit as st
-from google import genai
+from google import genai 
 from google.genai import types 
    
 import json     
@@ -1153,52 +1153,13 @@ Réponds en français.
             st.session_state.entrainement_exercices
         )                    
 
-   # AUTRES OUTILS DISPONIBLES
-# ============================================================
+  
+       
 
-st.write("---")
-st.markdown("### 📚 Autres outils disponibles")
 
-afficher_exercices_entrainement()
 
-st.write("---")
-st.markdown("### 📸 Scanner ou joindre mon exercice")
 
-colonne_photo, colonne_pdf = st.columns(2)
 
-with colonne_photo:
-
-    st.markdown("#### 📷 Photo de mon exercice")
-
-    fichier_image = st.file_uploader(
-        "Photographier ou importer un exercice",
-        type=["png", "jpg", "jpeg", "webp"],
-        accept_multiple_files=True,
-        key="upload_exercice_image"
-    )
-
-with colonne_pdf:
-
-    st.markdown("#### 📄 Sujet au format PDF")
-
-    fichier_pdf = st.file_uploader(
-        "Joindre mon sujet PDF",
-        type=["pdf"],
-        accept_multiple_files=False,
-        key="upload_exercice_pdf"
-    )
-
-if fichier_image:
-    st.success(
-        f"✅ {len(fichier_image)} image(s) importée(s)."
-    )
-
-if fichier_pdf:
-    st.success(
-        f"✅ PDF importé : {fichier_pdf.name}"
-    )
-
-# ============================================================
 # ============================================================
 # AFFICHAGE RÉCAPITULATIF FINAL + PDF
 # ============================================================
@@ -4473,7 +4434,10 @@ elif not est_abonne:
         st.info(t("testimonial_text"))
     # Générateur toujours accessible après vérification de l'email
     if st.session_state.get("email_verifie"):
-        afficher_generateur_sujet()
+
+    afficher_generateur_sujet()
+
+    afficher_exercices_entrainement()
         
 
     # Cas A : Une correction est déjà en cours
