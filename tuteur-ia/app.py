@@ -4491,7 +4491,7 @@ elif not est_abonne:
     # Cas D : Email vérifié, accès gratuit
     else:
 
-               st.success(t("email_verified"))
+        st.success(t("email_verified"))
 
         # Outils gratuits après vérification de l'email
         afficher_generateur_sujet()
