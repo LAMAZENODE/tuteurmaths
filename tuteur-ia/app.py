@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types  
    
 import json     
-import re  
+import re   
 import stripe    
 
 import io
@@ -3951,97 +3951,77 @@ par une autre fonction de l'application.
                                 texte_final = deuxieme_controle.strip()
                                 texte_final = texte_final.lstrip("\ufeff").strip()
 
-                            if texte_final.startswith("SUJET CONFORME"):
-                              sujet_accepte = texte_final[len("SUJET CONFORME"):].strip()
+                                if texte_final.startswith("SUJET CONFORME"):
 
-                              if not sujet_accepte:
-                                 texte_final = "SUJET NON VALIDÉ\nLe sujet corrigé est absent." 
-                                
-                                 if texte_final.startswith("SUJET CONFORME"):
+                                    sujet_accepte = texte_final[
+                                        len("SUJET CONFORME"):
+                                    ].strip()
 
-                                     sujet_accepte = texte_final.replace(
-                                         "SUJET CONFORME", "", 1
-                                     ).strip()
+                                    if sujet_accepte:
 
-                                     if sujet_accepte:
+                                        # 1. Vérification de la notation mathématique
+                                        notation_ok, erreurs_notation = verifier_notation_maths(
+                                            sujet_accepte
+                                        )
 
-                                         # 1. Vérification de la notation mathématique
-                                         notation_ok, erreurs_notation = verifier_notation_maths(
-                                             sujet_accepte
-                                         )
+                                        if notation_ok:
 
-                                         if notation_ok:
+                                            # 2. Vérification des dérivées avec SymPy
+                                            derives_ok, erreurs_derives = verifier_derives_sujet_sympy(
+                                                sujet_accepte
+                                            )
 
-                                             # 2. Vérification des dérivées avec SymPy
-                                             derives_ok, erreurs_derives = verifier_derives_sujet_sympy(
-                                                 sujet_accepte
-                                             )
+                                            if derives_ok:
 
-                                             if derives_ok:
+                                                st.session_state.sujet_genere = sujet_accepte
+                                                st.session_state.correction_sujet = ""
 
-                                                 st.session_state.sujet_genere = sujet_accepte
-                                                 st.session_state.correction_sujet = ""
+                                                st.success(
+                                                    "✅ Sujet contrôlé : notation des formules "
+                                                    "et dérivées vérifiées."
+                                                )
 
-                                                 st.success(
-                                                     "✅ Sujet contrôlé : notation des formules "
-                                                     "et dérivées vérifiées."
-                                                 )
+                                            else:
 
-                                             else:
+                                                st.session_state.sujet_genere = ""
+                                                st.session_state.correction_sujet = ""
 
-                                                 st.session_state.sujet_genere = ""
-                                                 st.session_state.correction_sujet = ""
+                                                st.error(
+                                                    "❌ Sujet refusé : une ou plusieurs dérivées "
+                                                    "sont incorrectes ou impossibles à vérifier."
+                                                )
 
-                                                 st.error(
-                                                     "❌ Sujet refusé : une ou plusieurs dérivées "
-                                                     "sont incorrectes ou impossibles à vérifier."
-                                                 )
+                                                for erreur in erreurs_derives:
+                                                    st.warning(erreur)
 
-                                                 for erreur in erreurs_derives:
-                                                     st.warning(erreur)
+                                        else:
 
-                                         else:
+                                            st.session_state.sujet_genere = ""
+                                            st.session_state.correction_sujet = ""
 
-                                             st.session_state.sujet_genere = ""
-                                             st.session_state.correction_sujet = ""
+                                            st.error(
+                                                "❌ Sujet refusé : problème détecté dans les formules."
+                                            )
 
-                                             st.error(
-                                                 "❌ Sujet refusé : problème détecté dans les formules."
-                                             )
+                                            for erreur in erreurs_notation:
+                                                st.warning(erreur)
 
-                                             for erreur in erreurs_notation:
-                                                 st.warning(erreur)
+                                    else:
 
-                                 elif texte_final.startswith("SUJET NON VALIDÉ"):
+                                        st.session_state.sujet_genere = ""
+                                        st.error("❌ Le sujet corrigé est absent.")
 
-                                     st.session_state.sujet_genere = ""
-                                     st.session_state.correction_sujet = ""
+                                elif texte_final.startswith("SUJET NON VALIDÉ"):
 
-                                     st.error("❌ Sujet non validé.")
-                                     st.warning(texte_final)
-
-                                 else:
-
-                                     st.session_state.sujet_genere = ""
-                                     st.session_state.correction_sujet = ""
-
-                                     st.error("⚠️ Format de réponse incorrect.")
-                                     st.warning(texte_final)
+                                    st.session_state.sujet_genere = ""
+                                    st.session_state.correction_sujet = ""
+                                    st.error(texte_final)
 
                             else:
+
                                 st.session_state.sujet_genere = ""
                                 st.session_state.correction_sujet = ""
-
-                                st.error("❌ La deuxième vérification a échoué.")
-
-                        else:
-                            st.error(
-                                "❌ La première vérification du sujet a échoué."
-                            )
-
-                    else:
-                        st.error("La génération du sujet a échoué.")
-
+                                st.error("❌ La deuxième vérification n'a pas retourné de résultat.")
                 except Exception as e:
                     st.error(f"Erreur de génération : {e}")                 
                         
