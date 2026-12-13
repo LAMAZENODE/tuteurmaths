@@ -1030,6 +1030,7 @@ def afficher_exercices_entrainement():
 
     if "entrainement_indices" not in st.session_state:
         st.session_state.entrainement_indices = {}
+        st.session_state.entrainement_correction_exercice = ""
 
     # Bouton principal
     if st.button(
@@ -1153,23 +1154,8 @@ Réponds en français.
         st.markdown(
             st.session_state.entrainement_exercices
         )   
- st.markdown("### 🎯 Choisis ton exercice")
 
-if "entrainement_numero" not in st.session_state:
-    st.session_state.entrainement_numero = 1
 
-st.number_input(
-    "Numéro de l'exercice",
-    min_value=1,
-    step=1,
-    key="entrainement_numero"
-)
-
-if st.button("💡 Obtenir un indice", key="btn_indice_entrainement"):
-    st.session_state.entrainement_correction_exercice = "indice"
-
-if st.button("✅ Voir la correction", key="btn_correction_entrainement"):
-    st.session_state.entrainement_correction_exercice = "correction"
 
 
         # ==========================================
@@ -1346,7 +1332,7 @@ Utilise $...$ pour les formules.
 def afficher_recapitulatif_final(nom_fichier="correction_coach_math.pdf"):
     st.success(t("coach_done"))
 
-    exercice = st.session_state.get("dernier_enonce", "")
+    exercice = st.session_state.get("dernier_enonce", "") 
 
     historique = "\n\n".join(
         st.session_state.get("historique_explications", [])
