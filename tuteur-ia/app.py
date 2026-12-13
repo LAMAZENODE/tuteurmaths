@@ -4435,9 +4435,9 @@ elif not est_abonne:
     # Générateur toujours accessible après vérification de l'email
     if st.session_state.get("email_verifie"):
 
-    afficher_generateur_sujet()
+       afficher_generateur_sujet()
 
-    afficher_exercices_entrainement()
+       afficher_exercices_entrainement()
         
 
     # Cas A : Une correction est déjà en cours
