@@ -5,7 +5,7 @@ from google.genai import types
   
 import json    
 import re  
-import stripe   
+import stripe    
 
 import io
 import os  
@@ -972,11 +972,52 @@ def afficher_coach_interactif(exercice):
             st.session_state.correction_terminee = True
             st.rerun() 
 
-    # AUTRES OUTILS DISPONIBLES
-    st.write("---")
-    st.markdown("### 📚 Autres outils disponibles")
+   # AUTRES OUTILS DISPONIBLES
+# ============================================================
 
-    afficher_exercices_entrainement()
+st.write("---")
+st.markdown("### 📚 Autres outils disponibles")
+
+afficher_exercices_entrainement()
+
+st.write("---")
+st.markdown("### 📸 Scanner ou joindre mon exercice")
+
+colonne_photo, colonne_pdf = st.columns(2)
+
+with colonne_photo:
+
+    st.markdown("#### 📷 Photo de mon exercice")
+
+    fichier_image = st.file_uploader(
+        "Photographier ou importer un exercice",
+        type=["png", "jpg", "jpeg", "webp"],
+        accept_multiple_files=True,
+        key="upload_exercice_image"
+    )
+
+with colonne_pdf:
+
+    st.markdown("#### 📄 Sujet au format PDF")
+
+    fichier_pdf = st.file_uploader(
+        "Joindre mon sujet PDF",
+        type=["pdf"],
+        accept_multiple_files=False,
+        key="upload_exercice_pdf"
+    )
+
+if fichier_image:
+    st.success(
+        f"✅ {len(fichier_image)} image(s) importée(s)."
+    )
+
+if fichier_pdf:
+    st.success(
+        f"✅ PDF importé : {fichier_pdf.name}"
+    )
+
+# ============================================================
 # ============================================================
 # AFFICHAGE RÉCAPITULATIF FINAL + PDF
 # ============================================================
