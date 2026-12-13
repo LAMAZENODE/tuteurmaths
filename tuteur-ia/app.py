@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai
 from google.genai import types 
   
-import json   
+import json    
 import re  
 import stripe   
 
@@ -966,11 +966,17 @@ def afficher_coach_interactif(exercice):
             st.session_state.explication_en_cours = None
             st.rerun()
 
-    if st.session_state.etape_actuelle >= 3:
-        if st.button("🎉 " + t("coach_finish"), use_container_width=True,
+       if st.session_state.etape_actuelle >= 3:
+       if st.button("🎉 " + t("coach_finish"), use_container_width=True,
                      key=f"finish_{st.session_state.etape_actuelle}"):
             st.session_state.correction_terminee = True
             st.rerun()
+
+    # AUTRES OUTILS DISPONIBLES
+    st.write("---")
+    st.markdown("### 📚 Autres outils disponibles")
+
+    afficher_exercices_entrainement()
 # ============================================================
 # AFFICHAGE RÉCAPITULATIF FINAL + PDF
 # ============================================================
@@ -4483,7 +4489,7 @@ elif not est_abonne:
                     st.rerun()
 
 
-            afficher_exercices_entrainement()
+            
 
       
 
