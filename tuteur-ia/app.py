@@ -966,8 +966,8 @@ def afficher_coach_interactif(exercice):
             st.session_state.explication_en_cours = None
             st.rerun()
 
-       if st.session_state.etape_actuelle >= 3:
-       if st.button("🎉 " + t("coach_finish"), use_container_width=True,
+        if st.session_state.etape_actuelle >= 3:
+        if st.button("🎉 " + t("coach_finish"), use_container_width=True,
                      key=f"finish_{st.session_state.etape_actuelle}"):
             st.session_state.correction_terminee = True
             st.rerun()
