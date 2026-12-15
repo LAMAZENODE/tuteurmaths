@@ -2,7 +2,7 @@ import urllib.parse
 import streamlit as st
 from google import genai 
 from google.genai import types  
-   
+    
 import json      
 import re   
 import stripe     
@@ -3749,9 +3749,21 @@ dans leur notation mathématique exacte.
 Organise les exercices du plus simple au plus difficile.
 Vérifie les calculs et la cohérence mathématique.
 N'utilise pas de figures ASCII.
-Utilise FIGURE_JSON uniquement si une figure doit être observée.
-Ne fournis aucune correction ni réponse.
 
+GRAPHIQUES ET FIGURES :
+
+- Si un exercice demande de lire ou d'interpréter un graphique,
+  tu dois obligatoirement fournir les données nécessaires
+  et le graphique correspondant.
+- Ne demande jamais aux élèves de lire un graphique absent.
+- Pour un graphique statistique, utilise le marqueur
+  GRAPHIQUE_JSON: suivi des données structurées.
+- Pour une figure géométrique, utilise FIGURE_JSON.
+- Vérifie que les données du graphique correspondent
+  exactement aux questions posées.
+- Si l'énoncé mentionne un graphique, celui-ci doit être fourni.
+
+Ne fournis aucune correction ni réponse.
 Réponds uniquement avec le sujet final en français.
 """
                     sujet = _appeler_gemini(
