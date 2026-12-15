@@ -5,7 +5,7 @@ from google.genai import types
     
 import json      
 import re   
-import stripe     
+import stripe      
  
 import io
 import os  
@@ -3764,6 +3764,7 @@ GRAPHIQUES ET FIGURES :
 - Si l'énoncé mentionne un graphique, celui-ci doit être fourni.
 
 Ne fournis aucune correction ni réponse.
+
 Réponds uniquement avec le sujet final en français.
 """
                     sujet = _appeler_gemini(
