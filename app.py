@@ -1,16 +1,16 @@
 import urllib.parse  
 import streamlit as st
-from google import genai
-from google.genai import types 
-  
-import json    
-import re  
-import stripe   
-
+from google import genai 
+from google.genai import types  
+   
+import json     
+import re   
+import stripe     
+ 
 import io
 import os  
 import time
-import random
+import random 
 import datetime
 if "sujet_genere" not in st.session_state:
     st.session_state.sujet_genere = ""
@@ -752,6 +752,50 @@ def _appeler_gemini(instructions, contenu="Génère l'étape demandée."):
     raise derniere_erreur
 
 
+def extraire_enonce_fichier(fichiers_image=None, fichier_pdf=None):
+    instructions = """
+Tu es un assistant spécialisé en lecture de sujets de mathématiques.
+
+Lis attentivement les images ou le PDF transmis.
+Transcris fidèlement l'énoncé complet.
+Conserve les numéros, les questions, les données,
+les formules, les fractions et les symboles.
+
+Ne résous pas l'exercice.
+N'invente aucune donnée.
+Si une partie est illisible, signale-le clairement.
+
+Réponds uniquement avec l'énoncé retranscrit.
+"""
+
+    contenu = [
+        "Lis ce document et retranscris fidèlement son énoncé."
+    ]
+
+    if fichiers_image:
+        for fichier in fichiers_image:
+            contenu.append(
+                types.Part.from_bytes(
+                    data=fichier.getvalue(),
+                    mime_type=fichier.type
+                )
+            )
+
+    if fichier_pdf:
+        contenu.append(
+            types.Part.from_bytes(
+                data=fichier_pdf.getvalue(),
+                mime_type="application/pdf"
+            )
+        )
+
+    return _appeler_gemini(
+        instructions,
+        contenu=contenu
+    )
+
+
+
 # ============================================================
 # GÉNÉRATION D'UNE ÉTAPE (MULTILINGUE)
 # ============================================================
@@ -971,12 +1015,315 @@ def afficher_coach_interactif(exercice):
                      key=f"finish_{st.session_state.etape_actuelle}"):
             st.session_state.correction_terminee = True
             st.rerun() 
+def afficher_exercices_entrainement():
 
-    # AUTRES OUTILS DISPONIBLES
-    st.write("---")
-    st.markdown("### 📚 Autres outils disponibles")
+    # Initialisation indépendante
+    if "entrainement_ouvert" not in st.session_state:
+        st.session_state.entrainement_ouvert = False
 
-    afficher_exercices_entrainement()
+    if "entrainement_exercices" not in st.session_state:
+        st.session_state.entrainement_exercices = ""
+
+    if "entrainement_correction" not in st.session_state:
+        st.session_state.entrainement_correction = ""
+        st.session_state.entrainement_correction_exercice = ""
+
+    if "entrainement_indices" not in st.session_state:
+        st.session_state.entrainement_indices = {}
+        st.session_state.entrainement_correction_exercice = ""
+
+    # Bouton principal
+    if st.button(
+        "✏️ Exercices d'entraînement",
+        use_container_width=True,
+        key="btn_exercices_entrainement"
+    ):
+        st.session_state.entrainement_ouvert = (
+            not st.session_state.entrainement_ouvert
+        )
+        st.rerun()
+
+    if not st.session_state.entrainement_ouvert:
+        return
+
+    st.markdown("---")
+    st.markdown("### 📚 Entraînez-vous en mathématiques")
+
+    with st.form("form_entrainement_math"):
+
+        niveau = st.selectbox(
+            "Votre niveau :",
+            [
+                "6ème", "5ème", "4ème", "3ème",
+                "Seconde", "Première", "Terminale"
+            ],
+            key="entrainement_niveau"
+        )
+
+        chapitre = st.text_input(
+            "Chapitre à travailler :",
+            placeholder="Exemple : Fonction affine",
+            key="entrainement_chapitre"
+        )
+
+        difficulte = st.selectbox(
+            "Difficulté :",
+            ["Facile", "Moyen", "Difficile"],
+            key="entrainement_difficulte"
+        )
+
+        generer = st.form_submit_button(
+            "🚀 Générer mes exercices",
+            use_container_width=True
+        )
+
+    # GÉNÉRATION DES EXERCICES
+    if generer:
+
+        if not chapitre.strip():
+            st.warning("Veuillez indiquer un chapitre.")
+
+        else:
+            try:
+                with st.spinner("Création des exercices..."):
+
+                    prompt = f"""
+Tu es un professeur de mathématiques expérimenté.
+
+NIVEAU : {niveau}
+CHAPITRE : {chapitre}
+DIFFICULTÉ : {difficulte}
+
+MISSION :
+
+Crée exactement 3 exercices progressifs
+adaptés au niveau scolaire demandé.
+
+Pour chaque exercice :
+
+1. Présente un énoncé complet et précis.
+2. Explique ce que l'élève doit chercher.
+3. Décompose la méthode de résolution
+   en étapes pédagogiques.
+4. Explique quelle propriété ou formule
+   peut être utilisée.
+5. Pose des questions pour guider la réflexion.
+6. Laisse l'élève effectuer lui-même les calculs.
+
+INTERDICTION ABSOLUE :
+
+- Ne donne aucune réponse finale.
+- Ne réalise aucun calcul à la place de l'élève.
+- Ne révèle aucun résultat numérique recherché.
+- Ne donne aucune solution complète.
+- Ne transforme pas les indications en corrigé.
+
+L'élève doit comprendre COMMENT résoudre
+chaque exercice sans connaître les réponses.
+
+NOTATION :
+Utilise exclusivement $...$ pour les formules
+mathématiques.
+
+Réponds en français.
+"""
+
+                    exercices = _appeler_gemini(
+                        prompt,
+                        contenu="Génère les trois exercices d'entraînement."
+                    )
+
+                    if exercices and exercices.strip():
+
+                        st.session_state.entrainement_exercices = exercices
+                        st.session_state.entrainement_correction = ""
+                        st.session_state.entrainement_indices = {}
+
+                    else:
+                        st.error("La génération des exercices a échoué.")
+
+            except Exception as e:
+                st.error(f"Erreur : {e}")
+
+    # AFFICHAGE DES EXERCICES
+    if st.session_state.entrainement_exercices:
+
+        st.markdown("---")
+        st.markdown("### ✏️ Vos exercices")
+
+        st.markdown(
+            st.session_state.entrainement_exercices
+        )   
+
+
+
+
+        # ==========================================
+        # CHOIX DE L'EXERCICE
+        # ==========================================
+
+        exercice_choisi = st.selectbox(
+            "Choisissez l'exercice qui vous bloque :",
+            ["Exercice 1", "Exercice 2", "Exercice 3"],
+            key="entrainement_exercice_choisi"
+        )
+
+        col_indice, col_correction = st.columns(2)
+
+        # ==========================================
+        # BOUTON INDICE
+        # ==========================================
+
+        with col_indice:
+
+            if st.button(
+                "💡 Besoin d'un indice ?",
+                use_container_width=True,
+                key="btn_indice_entrainement"
+            ):
+
+                with st.spinner("Préparation de votre indice..."):
+
+                    prompt_indice = f"""
+Tu es un professeur de mathématiques.
+
+L'élève travaille sur des exercices de mathématiques.
+
+NIVEAU : {st.session_state.entrainement_niveau}
+CHAPITRE : {st.session_state.entrainement_chapitre}
+
+EXERCICES :
+{st.session_state.entrainement_exercices}
+
+EXERCICE CHOISI : {exercice_choisi}
+
+MISSION :
+Donne UN SEUL indice progressif pour aider l'élève.
+
+RÈGLES :
+- Ne donne pas la réponse.
+- Ne réalise pas les calculs à sa place.
+- Ne dévoile pas la solution.
+- Pose une question qui l'aide à réfléchir.
+- Utilise un langage adapté à son niveau.
+- Ne donne pas plusieurs indices simultanément.
+
+Réponds en français.
+Utilise $...$ pour les formules.
+"""
+
+                    try:
+                        indice = _appeler_gemini(
+                            prompt_indice,
+                            contenu="Donne un indice pédagogique pour cet exercice."
+                        )
+
+                        if indice and indice.strip():
+
+                            st.session_state.entrainement_indices[
+                                exercice_choisi
+                            ] = indice
+
+                        else:
+                            st.error("Impossible de générer l'indice.")
+
+                    except Exception as e:
+                        st.error(f"Erreur : {e}")
+
+        # AFFICHAGE DE L'INDICE
+
+        indice_actuel = st.session_state.entrainement_indices.get(
+            exercice_choisi
+        )
+
+        if indice_actuel:
+            st.info("💡 Votre indice")
+            st.markdown(indice_actuel)
+
+        # ==========================================
+        # BOUTON CORRECTION
+        # ==========================================
+
+        with col_correction:
+
+            if st.button(
+                "✅ Afficher la correction",
+                use_container_width=True,
+                key="btn_correction_entrainement"
+            ):
+
+                with st.spinner("Préparation de la correction..."):
+
+                    prompt_correction = f"""
+Tu es un professeur expérimenté de mathématiques.
+
+NIVEAU : {st.session_state.entrainement_niveau}
+CHAPITRE : {st.session_state.entrainement_chapitre}
+
+EXERCICES :
+{st.session_state.entrainement_exercices}
+
+EXERCICE À CORRIGER : {exercice_choisi}
+
+MISSION :
+Rédige la correction complète de cet exercice uniquement.
+
+Présente :
+1. Le rappel de cours nécessaire.
+2. La résolution détaillée étape par étape.
+3. Les calculs justifiés.
+4. La réponse finale clairement encadrée.
+5. Une vérification du résultat.
+
+Adapte la correction au niveau de l'élève.
+
+Réponds en français.
+Utilise $...$ pour les formules.
+"""
+
+                    try:
+                        correction = _appeler_gemini(
+                            prompt_correction,
+                            contenu="Rédige la correction complète de l'exercice choisi."
+                        )
+
+                        if correction and correction.strip():
+
+                            st.session_state.entrainement_correction = correction
+
+                            st.session_state.entrainement_correction_exercice = (
+                                exercice_choisi
+                            )
+
+                        else:
+                            st.error("Impossible de générer la correction.")
+
+                    except Exception as e:
+                        st.error(f"Erreur : {e}")
+
+        # AFFICHAGE DE LA CORRECTION
+
+        if (
+            st.session_state.entrainement_correction
+            and st.session_state.get(
+                "entrainement_correction_exercice"
+            ) == exercice_choisi
+        ):
+
+            st.success("✅ Correction de " + exercice_choisi)
+
+            st.markdown(
+                st.session_state.entrainement_correction
+            )
+
+
+  
+       
+
+
+
+
+
 # ============================================================
 # AFFICHAGE RÉCAPITULATIF FINAL + PDF
 # ============================================================
@@ -985,7 +1332,7 @@ def afficher_coach_interactif(exercice):
 def afficher_recapitulatif_final(nom_fichier="correction_coach_math.pdf"):
     st.success(t("coach_done"))
 
-    exercice = st.session_state.get("dernier_enonce", "")
+    exercice = st.session_state.get("dernier_enonce", "") 
 
     historique = "\n\n".join(
         st.session_state.get("historique_explications", [])
@@ -3765,94 +4112,80 @@ par une autre fonction de l'application.
 
                             if deuxieme_controle and deuxieme_controle.strip():
 
-                                 texte_final = deuxieme_controle.strip()
+                                texte_final = deuxieme_controle.strip()
+                                texte_final = texte_final.lstrip("\ufeff").strip()
 
-                                
-                                 if texte_final.startswith("SUJET CONFORME"):
+                                if texte_final.startswith("SUJET CONFORME"):
 
-                                     sujet_accepte = texte_final.replace(
-                                         "SUJET CONFORME", "", 1
-                                     ).strip()
+                                    sujet_accepte = texte_final[
+                                        len("SUJET CONFORME"):
+                                    ].strip()
 
-                                     if sujet_accepte:
+                                    if sujet_accepte:
 
-                                         # 1. Vérification de la notation mathématique
-                                         notation_ok, erreurs_notation = verifier_notation_maths(
-                                             sujet_accepte
-                                         )
+                                        # 1. Vérification de la notation mathématique
+                                        notation_ok, erreurs_notation = verifier_notation_maths(
+                                            sujet_accepte
+                                        )
 
-                                         if notation_ok:
+                                        if notation_ok:
 
-                                             # 2. Vérification des dérivées avec SymPy
-                                             derives_ok, erreurs_derives = verifier_derives_sujet_sympy(
-                                                 sujet_accepte
-                                             )
+                                            # 2. Vérification des dérivées avec SymPy
+                                            derives_ok, erreurs_derives = verifier_derives_sujet_sympy(
+                                                sujet_accepte
+                                            )
 
-                                             if derives_ok:
+                                            if derives_ok:
 
-                                                 st.session_state.sujet_genere = sujet_accepte
-                                                 st.session_state.correction_sujet = ""
+                                                st.session_state.sujet_genere = sujet_accepte
+                                                st.session_state.correction_sujet = ""
 
-                                                 st.success(
-                                                     "✅ Sujet contrôlé : notation des formules "
-                                                     "et dérivées vérifiées."
-                                                 )
+                                                st.success(
+                                                    "✅ Sujet contrôlé : notation des formules "
+                                                    "et dérivées vérifiées."
+                                                )
 
-                                             else:
+                                            else:
 
-                                                 st.session_state.sujet_genere = ""
-                                                 st.session_state.correction_sujet = ""
+                                                st.session_state.sujet_genere = ""
+                                                st.session_state.correction_sujet = ""
 
-                                                 st.error(
-                                                     "❌ Sujet refusé : une ou plusieurs dérivées "
-                                                     "sont incorrectes ou impossibles à vérifier."
-                                                 )
+                                                st.error(
+                                                    "❌ Sujet refusé : une ou plusieurs dérivées "
+                                                    "sont incorrectes ou impossibles à vérifier."
+                                                )
 
-                                                 for erreur in erreurs_derives:
-                                                     st.warning(erreur)
+                                                for erreur in erreurs_derives:
+                                                    st.warning(erreur)
 
-                                         else:
+                                        else:
 
-                                             st.session_state.sujet_genere = ""
-                                             st.session_state.correction_sujet = ""
+                                            st.session_state.sujet_genere = ""
+                                            st.session_state.correction_sujet = ""
 
-                                             st.error(
-                                                 "❌ Sujet refusé : problème détecté dans les formules."
-                                             )
+                                            st.error(
+                                                "❌ Sujet refusé : problème détecté dans les formules."
+                                            )
 
-                                             for erreur in erreurs_notation:
-                                                 st.warning(erreur)
+                                            for erreur in erreurs_notation:
+                                                st.warning(erreur)
 
-                                 elif texte_final.startswith("SUJET NON VALIDÉ"):
+                                    else:
 
-                                     st.session_state.sujet_genere = ""
-                                     st.session_state.correction_sujet = ""
+                                        st.session_state.sujet_genere = ""
+                                        st.error("❌ Le sujet corrigé est absent.")
 
-                                     st.error("❌ Sujet non validé.")
-                                     st.warning(texte_final)
+                                elif texte_final.startswith("SUJET NON VALIDÉ"):
 
-                                 else:
-
-                                     st.session_state.sujet_genere = ""
-                                     st.session_state.correction_sujet = ""
-
-                                     st.error("⚠️ Format de réponse incorrect.")
-                                     st.warning(texte_final)
+                                    st.session_state.sujet_genere = ""
+                                    st.session_state.correction_sujet = ""
+                                    st.error(texte_final)
 
                             else:
+
                                 st.session_state.sujet_genere = ""
                                 st.session_state.correction_sujet = ""
-
-                                st.error("❌ La deuxième vérification a échoué.")
-
-                        else:
-                            st.error(
-                                "❌ La première vérification du sujet a échoué."
-                            )
-
-                    else:
-                        st.error("La génération du sujet a échoué.")
-
+                                st.error("❌ La deuxième vérification n'a pas retourné de résultat.")
                 except Exception as e:
                     st.error(f"Erreur de génération : {e}")                 
                         
@@ -3949,144 +4282,9 @@ Réponds en français.
             )
   
   
-def afficher_exercices_entrainement():
 
-    # Initialisation indépendante
-    if "entrainement_ouvert" not in st.session_state:
-        st.session_state.entrainement_ouvert = False
 
-    if "entrainement_exercices" not in st.session_state:
-        st.session_state.entrainement_exercices = ""
-
-    if "entrainement_correction" not in st.session_state:
-        st.session_state.entrainement_correction = ""
-
-    if "entrainement_indices" not in st.session_state:
-        st.session_state.entrainement_indices = {}
-
-    # Bouton principal
-    if st.button(
-        "✏️ Exercices d'entraînement",
-        use_container_width=True,
-        key="btn_exercices_entrainement"
-    ):
-        st.session_state.entrainement_ouvert = (
-            not st.session_state.entrainement_ouvert
-        )
-        st.rerun()
-
-    if not st.session_state.entrainement_ouvert:
-        return
-
-    st.markdown("---")
-    st.markdown("### 📚 Entraînez-vous en mathématiques")
-
-    with st.form("form_entrainement_math"):
-
-        niveau = st.selectbox(
-            "Votre niveau :",
-            [
-                "6ème", "5ème", "4ème", "3ème",
-                "Seconde", "Première", "Terminale"
-            ],
-            key="entrainement_niveau"
-        )
-
-        chapitre = st.text_input(
-            "Chapitre à travailler :",
-            placeholder="Exemple : Fonction affine",
-            key="entrainement_chapitre"
-        )
-
-        difficulte = st.selectbox(
-            "Difficulté :",
-            ["Facile", "Moyen", "Difficile"],
-            key="entrainement_difficulte"
-        )
-
-        generer = st.form_submit_button(
-            "🚀 Générer mes exercices",
-            use_container_width=True
-        )
-
-    # GÉNÉRATION DES EXERCICES
-    if generer:
-
-        if not chapitre.strip():
-            st.warning("Veuillez indiquer un chapitre.")
-
-        else:
-            try:
-                with st.spinner("Création des exercices..."):
-
-                    prompt = f"""
-Tu es un professeur de mathématiques expérimenté.
-
-NIVEAU : {niveau}
-CHAPITRE : {chapitre}
-DIFFICULTÉ : {difficulte}
-
-MISSION :
-
-Crée exactement 3 exercices progressifs
-adaptés au niveau scolaire demandé.
-
-Pour chaque exercice :
-
-1. Présente un énoncé complet et précis.
-2. Explique ce que l'élève doit chercher.
-3. Décompose la méthode de résolution
-   en étapes pédagogiques.
-4. Explique quelle propriété ou formule
-   peut être utilisée.
-5. Pose des questions pour guider la réflexion.
-6. Laisse l'élève effectuer lui-même les calculs.
-
-INTERDICTION ABSOLUE :
-
-- Ne donne aucune réponse finale.
-- Ne réalise aucun calcul à la place de l'élève.
-- Ne révèle aucun résultat numérique recherché.
-- Ne donne aucune solution complète.
-- Ne transforme pas les indications en corrigé.
-
-L'élève doit comprendre COMMENT résoudre
-chaque exercice sans connaître les réponses.
-
-NOTATION :
-Utilise exclusivement $...$ pour les formules
-mathématiques.
-
-Réponds en français.
-"""
-
-                    exercices = _appeler_gemini(
-                        prompt,
-                        contenu="Génère les trois exercices d'entraînement."
-                    )
-
-                    if exercices and exercices.strip():
-
-                        st.session_state.entrainement_exercices = exercices
-                        st.session_state.entrainement_correction = ""
-                        st.session_state.entrainement_indices = {}
-
-                    else:
-                        st.error("La génération des exercices a échoué.")
-
-            except Exception as e:
-                st.error(f"Erreur : {e}")
-
-    # AFFICHAGE DES EXERCICES
-    if st.session_state.entrainement_exercices:
-
-        st.markdown("---")
-        st.markdown("### ✏️ Vos exercices")
-
-        st.markdown(
-            st.session_state.entrainement_exercices
-        )
-
+    
         # CHOIX DE L'EXERCICE POUR OBTENIR UN INDICE
         st.markdown("---")
         st.markdown("### 💡 Besoin d'un indice ?")
@@ -4378,10 +4576,7 @@ elif not est_abonne:
         st.write("---")
         st.markdown(f"##### {t('testimonials_title')}")
         st.info(t("testimonial_text"))
-    # Générateur toujours accessible après vérification de l'email
-    if st.session_state.get("email_verifie"):
-        afficher_generateur_sujet()
-        
+ 
 
     # Cas A : Une correction est déjà en cours
     if "etape_actuelle" in st.session_state:
@@ -4430,7 +4625,7 @@ elif not est_abonne:
                 st.error(t("email_invalid"))
 
             elif email_deja_utilise(email_clean):
-                st.error(t("email_already_used"))
+                st.error(t("email_already_used")) 
 
             else:
                 st.session_state.email_verifie = email_clean
@@ -4442,6 +4637,10 @@ elif not est_abonne:
 
         st.success(t("email_verified"))
 
+        # Outils gratuits après vérification de l'email
+        afficher_exercices_entrainement()
+
+        afficher_generateur_sujet()
 
         # Afficher la question gratuite si le générateur est fermé
         if not st.session_state.get("ouvrir_generateur_sujet", False):
@@ -4451,11 +4650,46 @@ elif not est_abonne:
             st.info(t("free_question_remaining"))
             st.write("---")
 
-            exercice_gratuit = st.text_area(
-                t("free_question_label"),
-                height=150,
-                key="free_question_input"
+           
+            mode_exercice = st.radio(
+                "Comment souhaitez-vous envoyer votre exercice ?",
+                [
+                    "✍️ Écrire une question",
+                    "📸 Scanner une photo",
+                    "📄 Importer un PDF"
+                ],
+                horizontal=True,
+                key="mode_exercice_gratuit"
             )
+
+            exercice_gratuit = ""
+            fichiers_image = None
+            fichier_pdf = None
+
+            if mode_exercice == "✍️ Écrire une question":
+
+                exercice_gratuit = st.text_area(
+                    t("free_question_label"),
+                    height=150,
+                    key="free_question_input"
+                )
+
+            elif mode_exercice == "📸 Scanner une photo":
+
+                fichiers_image = st.file_uploader(
+                    "📸 Photographiez ou importez votre exercice",
+                    type=["png", "jpg", "jpeg", "webp"],
+                    accept_multiple_files=True,
+                    key="photo_question_gratuite"
+                )
+
+            elif mode_exercice == "📄 Importer un PDF":
+
+                fichier_pdf = st.file_uploader(
+                    "📄 Importez votre sujet de mathématiques",
+                    type=["pdf"],
+                    key="pdf_question_gratuite"
+                )
 
             if st.button(
                 t("free_question_button"),
@@ -4464,32 +4698,60 @@ elif not est_abonne:
                 key="btn_free"
             ):
 
-                if not exercice_gratuit.strip():
-                    st.warning(t("warning_empty"))
+                if mode_exercice == "✍️ Écrire une question":
+                    if not exercice_gratuit.strip():
+                        st.warning(t("warning_empty"))
+                        st.stop()
+
+                    enonce_final = exercice_gratuit
 
                 else:
-                    sauvegarder_email(
-                        st.session_state.email_verifie
-                    )
+                    if mode_exercice == "📸 Scanner une photo":
+                        if not fichiers_image:
+                            st.warning("Veuillez ajouter une photo.")
+                            st.stop()
 
-                    st.session_state.free_question_used = True
+                    if mode_exercice == "📄 Importer un PDF":
+                        if fichier_pdf is None:
+                            st.warning("Veuillez sélectionner un PDF.")
+                            st.stop()
 
-                    if cookie_manager is not None:
-                        try:
-                            cookie_manager.set(
-                                "free_question_used",
-                                "1",
-                                expires_at=datetime.datetime.now()
-                                + datetime.timedelta(days=365)
+                    try:
+                        with st.spinner("Lecture de votre document..."):
+
+                            enonce_final = extraire_enonce_fichier(
+                                fichiers_image=fichiers_image,
+                                fichier_pdf=fichier_pdf
                             )
-                        except Exception:
-                            pass
 
-                    initialiser_session_pedago(exercice_gratuit)
-                    st.rerun()
+                        if not enonce_final or not enonce_final.strip():
+                            st.error("Impossible de lire le document.")
+                            st.stop()
 
+                    except Exception as e:
+                        st.error(f"Erreur lors de la lecture : {e}")
+                        st.stop()
 
-            
+                sauvegarder_email(
+                    st.session_state.email_verifie
+                )
+
+                st.session_state.free_question_used = True
+
+                if cookie_manager is not None:
+                    try:
+                        cookie_manager.set(
+                            "free_question_used",
+                            "1",
+                            expires_at=datetime.datetime.now()
+                            + datetime.timedelta(days=365)
+                        )
+                    except Exception:
+                        pass
+
+                initialiser_session_pedago(enonce_final)
+                st.rerun()
+
 
       
 
