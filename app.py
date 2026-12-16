@@ -1,11 +1,11 @@
 import urllib.parse  
 import streamlit as st
 from google import genai 
-from google.genai import types  
-   
-import json     
+from google.genai import types   
+    
+import json      
 import re   
-import stripe     
+import stripe      
  
 import io
 import os  
@@ -2516,9 +2516,114 @@ def generer_pdf_sujet(texte_sujet):
 
     premiere_ligne = True
 
-  
+    # CONVERSION DES TABLEAUX MARKDOWN EN TABLEAUX PDF
+    tableaux_pdf = {}
+    lignes_avec_tableaux = []
+    i = 0
+
+    while i < len(lignes):
+
+        ligne_actuelle = lignes[i].strip()
+
+        if ligne_actuelle.startswith("|"):
+
+            lignes_tableau = []
+
+            while i < len(lignes) and lignes[i].strip().startswith("|"):
+                cellules = [
+                    cellule.strip().replace("`", "")
+                    for cellule in lignes[i].strip().strip("|").split("|")
+                ]
+
+                lignes_tableau.append(cellules)
+                i += 1
+
+            donnees = []
+
+            for numero, cellules in enumerate(lignes_tableau):
+
+                # Ignorer la ligne de séparation Markdown
+                if all(
+                    re.fullmatch(r":?-{3,}:?", c.replace(" ", ""))
+                    for c in cellules
+                ):
+                    continue
+
+                donnees.append(cellules)
+
+            if donnees:
+
+                nombre_colonnes = max(len(row) for row in donnees)
+
+                style_cellule = ParagraphStyle(
+                    "CelluleTableauPDF",
+                    fontName=font_normal,
+                    fontSize=8,
+                    leading=11,
+                    alignment=TA_CENTER
+                )
+
+                donnees_pdf = []
+
+                for numero, row in enumerate(donnees):
+
+                    row = row + [""] * (nombre_colonnes - len(row))
+
+                    cellules_pdf = []
+
+                    for cellule in row:
+                        cellule = convertir_latex_pdf(cellule)
+                        cellule = escape(cellule)
+
+                        if numero == 0:
+                            cellule = "<b>" + cellule + "</b>"
+
+                        cellules_pdf.append(
+                            Paragraph(cellule, style_cellule)
+                        )
+
+                    donnees_pdf.append(cellules_pdf)
+
+                tableau = Table(
+                    donnees_pdf,
+                    colWidths=[doc.width / nombre_colonnes] * nombre_colonnes,
+                    repeatRows=1
+                )
+
+                tableau.setStyle(TableStyle([
+                    ("GRID", (0, 0), (-1, -1), 0.6, colors.grey),
+                    ("BACKGROUND", (0, 0), (-1, 0), bleu_clair),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), bleu),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 7),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                ]))
+
+                identifiant = f"TABLEAUPDF{len(tableaux_pdf)}"
+
+                tableaux_pdf[identifiant] = tableau
+                lignes_avec_tableaux.append(identifiant)
+
+            continue
+
+        lignes_avec_tableaux.append(lignes[i])
+        i += 1
+
+    lignes = lignes_avec_tableaux
+
+   
     for ligne in lignes:
         ligne = ligne.strip()
+
+        if ligne in tableaux_pdf:
+            story.append(Spacer(1, 8))
+            story.append(tableaux_pdf[ligne])
+            story.append(Spacer(1, 12))
+            continue
+
         print("LIGNE PDF :", repr(ligne))
 
         if re.match(
@@ -3644,7 +3749,20 @@ dans leur notation mathématique exacte.
 Organise les exercices du plus simple au plus difficile.
 Vérifie les calculs et la cohérence mathématique.
 N'utilise pas de figures ASCII.
-Utilise FIGURE_JSON uniquement si une figure doit être observée.
+
+GRAPHIQUES ET FIGURES :
+
+- Si un exercice demande de lire ou d'interpréter un graphique,
+  tu dois obligatoirement fournir les données nécessaires
+  et le graphique correspondant.
+- Ne demande jamais aux élèves de lire un graphique absent.
+- Pour un graphique statistique, utilise le marqueur
+  GRAPHIQUE_JSON: suivi des données structurées.
+- Pour une figure géométrique, utilise FIGURE_JSON.
+- Vérifie que les données du graphique correspondent
+  exactement aux questions posées.
+- Si l'énoncé mentionne un graphique, celui-ci doit être fourni.
+
 Ne fournis aucune correction ni réponse.
 
 Réponds uniquement avec le sujet final en français.
@@ -4793,3 +4911,23 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
