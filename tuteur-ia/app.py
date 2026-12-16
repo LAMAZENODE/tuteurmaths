@@ -5,7 +5,7 @@ from google.genai import types
      
 import json      
 import re    
-import stripe       
+import stripe        
  
 import io
 import os  
@@ -1925,10 +1925,38 @@ def generer_pdf_sujet(texte_sujet):
                 donnees.get("axe_y", "")
             )
 
+            
             valeurs = donnees.get("donnees", [])
+
+            # Les tableaux ne sont pas des graphiques
+            if type_graphique == "table":
+                return
 
             if not valeurs:
                 return
+
+            # --------------------------------
+            # EXTRACTION DES DONNÉES
+            # --------------------------------
+
+            if isinstance(valeurs, dict):
+
+                x = [str(k) for k in valeurs.keys()]
+                y = [float(v) for v in valeurs.values()]
+
+            elif isinstance(valeurs, list) and isinstance(valeurs[0], dict):
+
+                x = [str(d["x"]) for d in valeurs]
+                y = [float(d["y"]) for d in valeurs]
+
+            elif isinstance(valeurs, list):
+
+                x = [str(v) for v in axe_x]
+                y = [float(v) for v in valeurs]
+
+            else:
+                return
+
 
             # --------------------------------
             # EXTRACTION DES DONNÉES
