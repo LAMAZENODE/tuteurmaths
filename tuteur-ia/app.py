@@ -1,11 +1,11 @@
-import urllib.parse  
+import urllib.parse   
 import streamlit as st
-from google import genai   
+from google import genai  
 from google.genai import types    
-      
+     
 import json      
-import re     
-import stripe          
+import re      
+import stripe         
   
 import io  
 import os   
@@ -1533,25 +1533,24 @@ def generer_pdf_sujet(texte_sujet):
         return texte
 
 
-
     def preparer_fractions_pdf(texte):
 
         images = {}
 
         def creer_fraction(match):
 
-            numerateur = match.group(1).strip()
-            denominateur = match.group(2).strip()
+            numerateur = match.group(1)
+            denominateur = match.group(2)
 
-            fig, ax = plt.subplots(figsize=(1.2, 0.65), dpi=200)
+            fig, ax = plt.subplots(figsize=(0.35, 0.45), dpi=150)
             ax.axis("off")
 
             ax.text(
                 0.5, 0.5,
-                rf"$\dfrac{{{numerateur}}}{{{denominateur}}}$",
+                rf"$\frac{{{numerateur}}}{{{denominateur}}}$",
                 ha="center",
                 va="center",
-                fontsize=15
+                fontsize=14
             )
 
             fichier = tempfile.NamedTemporaryFile(
@@ -1565,15 +1564,15 @@ def generer_pdf_sujet(texte_sujet):
                 chemin,
                 transparent=True,
                 bbox_inches="tight",
-                pad_inches=0.04,
-                dpi=200
+                pad_inches=0.02,
+                dpi=150
             )
 
             plt.close(fig)
 
             with Image.open(chemin) as image:
-                largeur = image.width * 72 / 200
-                hauteur = image.height * 72 / 200
+                largeur = image.width * 72 / 150
+                hauteur = image.height * 72 / 150
 
             identifiant = f"FRACTIONPDF{len(images)}TOKEN"
 
@@ -1586,30 +1585,21 @@ def generer_pdf_sujet(texte_sujet):
 
             return identifiant
 
-        # Fractions LaTeX
         texte = re.sub(
-            r'\\(?:dfrac|frac|tfrac|cfrac)\{([^{}]+)\}\{([^{}]+)\}',
+            r'\\(?:d)?frac\{([^{}]+)\}\{([^{}]+)\}',
             creer_fraction,
             texte
         )
 
-        # Fractions de type (a)/(b)
         texte = re.sub(
-            r'\(([^()]+)\)/\(([^()]+)\)',
+            r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)/'
+            r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)',
             creer_fraction,
             texte
         )
-
-        # Fractions de type {a}{b}
-        texte = re.sub(
-            r'\{([^{}]+)\}\{([^{}]+)\}',
-            creer_fraction,
-            texte
-        )
-
         return texte, images
 
-
+  
  
     # ------------------------------------------------
     # DESSIN DES FIGURES GÉOMÉTRIQUES
@@ -2180,7 +2170,6 @@ def generer_pdf_sujet(texte_sujet):
     texte = str(texte_sujet or "")
     texte = texte.replace("\r\n", "\n").replace("\r", "\n")
     texte = texte.replace("\\n", "\n")
-    texte, images = preparer_fractions_pdf(texte)
 
     # --------------------------------------------
     # VECTEURS
@@ -2245,7 +2234,11 @@ def generer_pdf_sujet(texte_sujet):
     # FRACTIONS
     # --------------------------------------------
 
-   
+    texte = re.sub(
+        r"\\(?:dfrac|frac|tfrac|cfrac)\{([^{}]+)\}\{([^{}]+)\}",
+        r"(\1)/(\2)",
+        texte
+    )
     # --------------------------------------------
     # RACINES CARREES
     # --------------------------------------------
