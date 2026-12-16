@@ -1,14 +1,14 @@
 import urllib.parse  
 import streamlit as st
-from google import genai 
-from google.genai import types   
+from google import genai  
+from google.genai import types    
      
 import json      
-import re   
-import stripe      
- 
-import io
-import os  
+import re    
+import stripe        
+  
+import io  
+import os   
 import time
 import random 
 import datetime
@@ -1912,26 +1912,80 @@ def generer_pdf_sujet(texte_sujet):
             donnees = self.donnees
 
             type_graphique = donnees.get("type", "bar")
+            if type_graphique == "diagramme_barres":
+               type_graphique = "bar" 
             titre = donnees.get("titre", "")
-            axe_x = donnees.get("axe_x", "")
-            axe_y = donnees.get("axe_y", "")
+
+            # Compatibilité avec les deux formats d'axes
+            axe_x = donnees.get(
+                "axe_horizontal",
+                donnees.get("axe_x", "")
+            )
+
+            axe_y = donnees.get(
+                "axe_vertical",
+                donnees.get("axe_y", "")
+            )
+
+            
             valeurs = donnees.get("donnees", [])
+
+            # Les tableaux ne sont pas des graphiques
+            if type_graphique == "table":
+                return
 
             if not valeurs:
                 return
 
+            # --------------------------------
+            # EXTRACTION DES DONNÉES
+            # --------------------------------
+
+            if isinstance(valeurs, dict):
+
+                x = [str(k) for k in valeurs.keys()]
+                y = [float(v) for v in valeurs.values()]
+
+            elif isinstance(valeurs, list) and valeurs and isinstance(valeurs[0], dict):
+                x = [str(d["x"]) for d in valeurs]
+                y = [float(d["y"]) for d in valeurs]
+
+            elif isinstance(valeurs, list):
+
+                x = [str(v) for v in axe_x]
+                y = [float(v) for v in valeurs]
+
+            else:
+                return
+
+
+           
+            # --------------------------------
+            # CRÉATION DU GRAPHIQUE
+            # --------------------------------
+
             fig, ax = plt.subplots(figsize=(7, 3.5))
-
-            x = [str(d["x"]) for d in valeurs]
-            y = [float(d["y"]) for d in valeurs]
-
             if type_graphique == "bar":
-                ax.bar(x, y, color="#4472C4", width=0.65)
+           
+
+                ax.bar(
+                    x,
+                    y,
+                    color="#4472C4",
+                    width=0.65
+                )
 
             elif type_graphique == "line":
-                ax.plot(x, y, marker="o", linewidth=2)
+
+                ax.plot(
+                    x,
+                    y,
+                    marker="o",
+                    linewidth=2
+                )
 
             elif type_graphique == "pie":
+
                 ax.pie(
                     y,
                     labels=x,
@@ -1939,14 +1993,23 @@ def generer_pdf_sujet(texte_sujet):
                     startangle=90
                 )
 
-            ax.set_title(titre, fontsize=12, fontweight="bold")
-            ax.set_xlabel(axe_x)
+            ax.set_title(
+                titre,
+                fontsize=12,
+                fontweight="bold"
+            )
+
+            ax.set_xlabel(axe_x if isinstance(axe_x, str) else "")
             ax.set_ylabel(axe_y)
 
             if type_graphique in ("bar", "line"):
                 ax.grid(axis="y", alpha=0.25)
 
             fig.tight_layout()
+
+            # --------------------------------
+            # EXPORTATION EN IMAGE
+            # --------------------------------
 
             image_buffer = io.BytesIO()
 
@@ -1970,6 +2033,7 @@ def generer_pdf_sujet(texte_sujet):
                 preserveAspectRatio=True,
                 anchor="c"
             )
+
 
 
     # ------------------------------------------------
@@ -2706,6 +2770,7 @@ def generer_pdf_sujet(texte_sujet):
     while i < len(lignes):
 
         ligne = lignes[i].strip()
+        print("LIGNE ANALYSÉE :", repr(ligne)) 
 
         if ligne.startswith("GRAPHIQUE_JSON:"):
 
@@ -2739,7 +2804,9 @@ def generer_pdf_sujet(texte_sujet):
                 identifiant = f"GRAPHIQUEPDF{len(graphiques_pdf)}"
 
                 graphiques_pdf[identifiant] = donnees_graphique
-
+                print("GRAPHIQUE DÉTECTÉ :", donnees_graphique)
+                st.write("TEST GRAPHIQUE :", donnees_graphique)
+                
                 lignes_avec_graphiques.append(identifiant)
 
             else:
@@ -5067,23 +5134,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
