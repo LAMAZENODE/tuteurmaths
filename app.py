@@ -2,7 +2,7 @@ import urllib.parse
 import streamlit as st
 from google import genai  
 from google.genai import types    
-     
+      
 import json      
 import re     
 import stripe         
@@ -1597,6 +1597,12 @@ def generer_pdf_sujet(texte_sujet):
             creer_fraction,
             texte
         )
+        # Fractions écrites avec deux groupes d'accolades
+        texte = re.sub(
+            r'\{([^{}]+)\}\{([^{}]+)\}',
+            creer_fraction,
+            texte
+        ) 
         return texte, images
 
   
