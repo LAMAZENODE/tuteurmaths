@@ -1591,7 +1591,7 @@ def generer_pdf_sujet(texte_sujet):
             texte
         )
 
-       texte = re.sub(
+        texte = re.sub(
             r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)/'
             r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)',
             creer_fraction,
