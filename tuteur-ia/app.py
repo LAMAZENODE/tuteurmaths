@@ -5,7 +5,7 @@ from google.genai import types
       
 import json      
 import re     
-import stripe         
+import stripe          
   
 import io  
 import os   
@@ -1533,80 +1533,82 @@ def generer_pdf_sujet(texte_sujet):
         return texte
 
 
+
     def preparer_fractions_pdf(texte):
 
-       images = {}
- 
-    def creer_fraction(match):
+        images = {}
 
-        numerateur = match.group(1).strip()
-        denominateur = match.group(2).strip()
+        def creer_fraction(match):
 
-        fig, ax = plt.subplots(figsize=(1.2, 0.65), dpi=200)
-        ax.axis("off")
+            numerateur = match.group(1).strip()
+            denominateur = match.group(2).strip()
 
-        ax.text(
-            0.5, 0.5,
-            rf"$\dfrac{{{numerateur}}}{{{denominateur}}}$",
-            ha="center",
-            va="center",
-            fontsize=15
+            fig, ax = plt.subplots(figsize=(1.2, 0.65), dpi=200)
+            ax.axis("off")
+
+            ax.text(
+                0.5, 0.5,
+                rf"$\dfrac{{{numerateur}}}{{{denominateur}}}$",
+                ha="center",
+                va="center",
+                fontsize=15
+            )
+
+            fichier = tempfile.NamedTemporaryFile(
+                suffix=".png",
+                delete=False
+            )
+            chemin = fichier.name
+            fichier.close()
+
+            fig.savefig(
+                chemin,
+                transparent=True,
+                bbox_inches="tight",
+                pad_inches=0.04,
+                dpi=200
+            )
+
+            plt.close(fig)
+
+            with Image.open(chemin) as image:
+                largeur = image.width * 72 / 200
+                hauteur = image.height * 72 / 200
+
+            identifiant = f"FRACTIONPDF{len(images)}TOKEN"
+
+            images[identifiant] = (
+                f'<img src="{chemin}" '
+                f'width="{largeur:.1f}" '
+                f'height="{hauteur:.1f}" '
+                f'valign="middle"/>'
+            )
+
+            return identifiant
+
+        # Fractions LaTeX
+        texte = re.sub(
+            r'\\(?:dfrac|frac|tfrac|cfrac)\{([^{}]+)\}\{([^{}]+)\}',
+            creer_fraction,
+            texte
         )
 
-        fichier = tempfile.NamedTemporaryFile(
-            suffix=".png",
-            delete=False
-        )
-        chemin = fichier.name
-        fichier.close()
-
-        fig.savefig(
-            chemin,
-            transparent=True,
-            bbox_inches="tight",
-            pad_inches=0.04,
-            dpi=200
+        # Fractions de type (a)/(b)
+        texte = re.sub(
+            r'\(([^()]+)\)/\(([^()]+)\)',
+            creer_fraction,
+            texte
         )
 
-        plt.close(fig)
-
-        with Image.open(chemin) as image:
-            largeur = image.width * 72 / 200
-            hauteur = image.height * 72 / 200
-
-        identifiant = f"FRACTIONPDF{len(images)}TOKEN"
-
-        images[identifiant] = (
-            f'<img src="{chemin}" '
-            f'width="{largeur:.1f}" '
-            f'height="{hauteur:.1f}" '
-            f'valign="middle"/>'
+        # Fractions de type {a}{b}
+        texte = re.sub(
+            r'\{([^{}]+)\}\{([^{}]+)\}',
+            creer_fraction,
+            texte
         )
 
-        return identifiant
+        return texte, images
 
-    # Fractions LaTeX
-    texte = re.sub(
-        r'\\(?:dfrac|frac|tfrac|cfrac)\{([^{}]+)\}\{([^{}]+)\}',
-        creer_fraction,
-        texte
-    )
-
-    # Fractions de type (a)/(b)
-    texte = re.sub(
-        r'\(([^()]+)\)/\(([^()]+)\)',
-        creer_fraction,
-        texte
-    )
-
-    # Fractions de type {a}{b}
-    texte = re.sub(
-        r'\{([^{}]+)\}\{([^{}]+)\}',
-        creer_fraction,
-        texte
-    )
-
-    return texte, images
 
  
     # ------------------------------------------------
@@ -2178,6 +2180,7 @@ def generer_pdf_sujet(texte_sujet):
     texte = str(texte_sujet or "")
     texte = texte.replace("\r\n", "\n").replace("\r", "\n")
     texte = texte.replace("\\n", "\n")
+    texte, images = preparer_fractions_pdf(texte)
 
     # --------------------------------------------
     # VECTEURS
