@@ -1533,10 +1533,10 @@ def generer_pdf_sujet(texte_sujet):
         return texte
 
 
-   def preparer_fractions_pdf(texte):
+    def preparer_fractions_pdf(texte):
 
        images = {}
-
+ 
     def creer_fraction(match):
 
         numerateur = match.group(1).strip()
