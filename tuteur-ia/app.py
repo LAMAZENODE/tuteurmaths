@@ -1,8 +1,8 @@
 import urllib.parse  
 import streamlit as st
 from google import genai 
-from google.genai import types  
-    
+from google.genai import types   
+     
 import json      
 import re   
 import stripe      
@@ -1891,6 +1891,86 @@ def generer_pdf_sujet(texte_sujet):
                 )
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
+    
+    # ------------------------------------------------
+    # DESSIN DES GRAPHIQUES STATISTIQUES
+    # ------------------------------------------------
+
+    class GraphiqueStatistique(Flowable):
+
+        def __init__(self, donnees):
+            super().__init__()
+            self.donnees = donnees
+            self.width = 420
+            self.height = 235
+
+        def draw(self):
+
+            import io
+            from reportlab.lib.utils import ImageReader
+
+            donnees = self.donnees
+
+            type_graphique = donnees.get("type", "bar")
+            titre = donnees.get("titre", "")
+            axe_x = donnees.get("axe_x", "")
+            axe_y = donnees.get("axe_y", "")
+            valeurs = donnees.get("donnees", [])
+
+            if not valeurs:
+                return
+
+            fig, ax = plt.subplots(figsize=(7, 3.5))
+
+            x = [str(d["x"]) for d in valeurs]
+            y = [float(d["y"]) for d in valeurs]
+
+            if type_graphique == "bar":
+                ax.bar(x, y, color="#4472C4", width=0.65)
+
+            elif type_graphique == "line":
+                ax.plot(x, y, marker="o", linewidth=2)
+
+            elif type_graphique == "pie":
+                ax.pie(
+                    y,
+                    labels=x,
+                    autopct="%1.1f%%",
+                    startangle=90
+                )
+
+            ax.set_title(titre, fontsize=12, fontweight="bold")
+            ax.set_xlabel(axe_x)
+            ax.set_ylabel(axe_y)
+
+            if type_graphique in ("bar", "line"):
+                ax.grid(axis="y", alpha=0.25)
+
+            fig.tight_layout()
+
+            image_buffer = io.BytesIO()
+
+            fig.savefig(
+                image_buffer,
+                format="png",
+                dpi=160,
+                bbox_inches="tight"
+            )
+
+            plt.close(fig)
+
+            image_buffer.seek(0)
+
+            self.canv.drawImage(
+                ImageReader(image_buffer),
+                0,
+                0,
+                width=self.width,
+                height=self.height,
+                preserveAspectRatio=True,
+                anchor="c"
+            )
+
 
     # ------------------------------------------------
     # DOCUMENT
@@ -2614,9 +2694,85 @@ def generer_pdf_sujet(texte_sujet):
 
     lignes = lignes_avec_tableaux
 
+    # ------------------------------------------------
+    # EXTRACTION DES GRAPHIQUES JSON
+    # ------------------------------------------------
+
+    graphiques_pdf = {}
+    lignes_avec_graphiques = []
+
+    i = 0
+
+    while i < len(lignes):
+
+        ligne = lignes[i].strip()
+
+        if ligne.startswith("GRAPHIQUE_JSON:"):
+
+            contenu_json = ligne.split(
+                "GRAPHIQUE_JSON:", 1
+            )[1].strip()
+
+            morceaux = [contenu_json] if contenu_json else []
+
+            j = i + 1
+            donnees_graphique = None
+
+            while True:
+
+                try:
+                    donnees_graphique = json.loads(
+                        "\n".join(morceaux)
+                    )
+                    break
+
+                except (json.JSONDecodeError, TypeError):
+
+                    if j >= len(lignes):
+                        break
+
+                    morceaux.append(lignes[j])
+                    j += 1
+
+            if donnees_graphique is not None:
+
+                identifiant = f"GRAPHIQUEPDF{len(graphiques_pdf)}"
+
+                graphiques_pdf[identifiant] = donnees_graphique
+
+                lignes_avec_graphiques.append(identifiant)
+
+            else:
+
+                lignes_avec_graphiques.append(
+                    "Graphique non disponible : données incorrectes."
+                )
+
+            i = j
+            continue
+
+        lignes_avec_graphiques.append(lignes[i])
+        i += 1
+
+    lignes = lignes_avec_graphiques
+
    
     for ligne in lignes:
         ligne = ligne.strip()
+       
+        if ligne in graphiques_pdf:
+
+            story.append(Spacer(1, 10))
+
+            story.append(
+                GraphiqueStatistique(
+                    graphiques_pdf[ligne]
+                )
+            )
+
+            story.append(Spacer(1, 15))
+            continue
+ 
 
         if ligne in tableaux_pdf:
             story.append(Spacer(1, 8))
@@ -4911,23 +5067,3 @@ else:
             afficher_coach_interactif(
                 st.session_state['dernier_enonce']
             )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
