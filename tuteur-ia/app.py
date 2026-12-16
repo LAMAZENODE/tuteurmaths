@@ -1,6 +1,6 @@
 import urllib.parse  
 import streamlit as st
-from google import genai 
+from google import genai  
 from google.genai import types   
      
 import json      
@@ -2739,6 +2739,7 @@ def generer_pdf_sujet(texte_sujet):
                 identifiant = f"GRAPHIQUEPDF{len(graphiques_pdf)}"
 
                 graphiques_pdf[identifiant] = donnees_graphique
+                print("GRAPHIQUE DÉTECTÉ :", donnees_graphique)
 
                 lignes_avec_graphiques.append(identifiant)
 
