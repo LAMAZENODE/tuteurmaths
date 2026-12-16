@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types    
      
 import json      
-import re    
+import re     
 import stripe        
   
 import io  
@@ -1591,12 +1591,12 @@ def generer_pdf_sujet(texte_sujet):
             texte
         )
 
-        texte = re.sub(
-            r'\(([^()]+)\)/\(([^()]+)\)',
+       texte = re.sub(
+            r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)/'
+            r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)',
             creer_fraction,
             texte
         )
-
         return texte, images
 
   
