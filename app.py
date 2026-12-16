@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types    
       
 import json      
-import re     
+import re      
 import stripe         
   
 import io  
@@ -4380,6 +4380,33 @@ MISSION :
 8. Vérifie les corrections apportées par le premier inspecteur.
 9. Détecte les erreurs mathématiques restantes.
 10. Corrige uniquement les erreurs réellement détectées.
+
+        CONSIGNES IMPORTANTES SUR LA VALIDATION :
+
+        - Distingue impérativement une erreur mathématique
+          réelle d'une simple préférence pédagogique.
+
+        - Ne rejette jamais un sujet pour une simple
+          amélioration rédactionnelle facultative.
+
+        - Vérifie réellement les calculs avant de déclarer
+          une contradiction mathématique.
+
+        - Une dérivée correcte doit être acceptée même si
+          sa simplification nécessite plusieurs étapes.
+
+        - Ne considère pas une simplification intermédiaire
+          non explicitée comme une erreur mathématique.
+
+        - Ne modifie jamais une fonction mathématiquement
+          correcte uniquement pour simplifier la rédaction.
+
+        - Signale séparément les améliorations pédagogiques
+          qui ne rendent pas le sujet incorrect.
+
+        - Déclare SUJET NON VALIDÉ uniquement lorsqu'une
+          erreur importante subsiste réellement.
+
 
 RÈGLES DE MODIFICATION :
 
