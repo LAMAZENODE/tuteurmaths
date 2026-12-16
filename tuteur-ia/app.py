@@ -6,7 +6,7 @@ from google.genai import types
 import json      
 import re    
 import stripe        
- 
+  
 import io  
 import os   
 import time
@@ -1963,8 +1963,8 @@ def generer_pdf_sujet(texte_sujet):
             # --------------------------------
 
             fig, ax = plt.subplots(figsize=(7, 3.5))
-
-            if type_graphique == "bar":
+            if type_graphique in ("bar", "diagramme_barres"):
+           
 
                 ax.bar(
                     x,
