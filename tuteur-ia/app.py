@@ -8,7 +8,7 @@ import re
 import stripe        
  
 import io 
-import os  
+import os   
 import time
 import random 
 import datetime
@@ -1944,8 +1944,7 @@ def generer_pdf_sujet(texte_sujet):
                 x = [str(k) for k in valeurs.keys()]
                 y = [float(v) for v in valeurs.values()]
 
-            elif isinstance(valeurs, list) and isinstance(valeurs[0], dict):
-
+            elif isinstance(valeurs, list) and valeurs and isinstance(valeurs[0], dict):
                 x = [str(d["x"]) for d in valeurs]
                 y = [float(d["y"]) for d in valeurs]
 
@@ -1958,23 +1957,7 @@ def generer_pdf_sujet(texte_sujet):
                 return
 
 
-            # --------------------------------
-            # EXTRACTION DES DONNÉES
-            # --------------------------------
-
-            if isinstance(valeurs[0], dict):
-
-                x = [str(d["x"]) for d in valeurs]
-                y = [float(d["y"]) for d in valeurs]
-
-            else:
-
-                x = [str(v) for v in axe_x]
-                y = [float(v) for v in valeurs]
-
-            if len(x) != len(y):
-                return
-
+           
             # --------------------------------
             # CRÉATION DU GRAPHIQUE
             # --------------------------------
