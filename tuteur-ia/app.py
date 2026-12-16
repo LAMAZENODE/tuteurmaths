@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types   
      
 import json      
-import re   
+import re    
 import stripe      
  
 import io
@@ -2706,6 +2706,7 @@ def generer_pdf_sujet(texte_sujet):
     while i < len(lignes):
 
         ligne = lignes[i].strip()
+        print("LIGNE ANALYSÉE :", repr(ligne)) 
 
         if ligne.startswith("GRAPHIQUE_JSON:"):
 
@@ -2740,7 +2741,7 @@ def generer_pdf_sujet(texte_sujet):
 
                 graphiques_pdf[identifiant] = donnees_graphique
                 print("GRAPHIQUE DÉTECTÉ :", donnees_graphique)
-
+                
                 lignes_avec_graphiques.append(identifiant)
 
             else:
