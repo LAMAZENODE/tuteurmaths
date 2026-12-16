@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types    
       
 import json      
-import re      
+import re       
 import stripe         
   
 import io  
@@ -2240,11 +2240,7 @@ def generer_pdf_sujet(texte_sujet):
     # FRACTIONS
     # --------------------------------------------
 
-    texte = re.sub(
-        r"\\(?:dfrac|frac|tfrac|cfrac)\{([^{}]+)\}\{([^{}]+)\}",
-        r"(\1)/(\2)",
-        texte
-    )
+   
     # --------------------------------------------
     # RACINES CARREES
     # --------------------------------------------
