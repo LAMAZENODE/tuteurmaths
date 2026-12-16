@@ -7,7 +7,7 @@ import json
 import re    
 import stripe        
  
-import io 
+import io  
 import os   
 import time
 import random 
@@ -2803,6 +2803,7 @@ def generer_pdf_sujet(texte_sujet):
 
                 graphiques_pdf[identifiant] = donnees_graphique
                 print("GRAPHIQUE DÉTECTÉ :", donnees_graphique)
+                st.write("TEST GRAPHIQUE :", donnees_graphique)
                 
                 lignes_avec_graphiques.append(identifiant)
 
