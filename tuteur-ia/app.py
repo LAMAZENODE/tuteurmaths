@@ -1,6 +1,6 @@
 import urllib.parse   
 import streamlit as st
-from google import genai  
+from google import genai   
 from google.genai import types    
      
 import json      
@@ -1126,6 +1126,20 @@ Utilise exclusivement $...$ pour les formules
 mathématiques.
 
 Réponds en français.
+OBLIGATION POUR LES DIAGRAMMES ET GRAPHIQUES :
+
+Si un exercice demande de lire, observer ou interpréter
+un diagramme ou un graphique, tu dois obligatoirement
+produire un bloc GRAPHIQUE_JSON contenant toutes les données.
+
+Ne remplace jamais un graphique par une description textuelle.
+
+Le bloc GRAPHIQUE_JSON doit être placé immédiatement
+après l'énoncé de l'exercice concerné.
+
+Les données du graphique doivent correspondre exactement
+aux valeurs données dans l'énoncé.
+
 """
 
                     exercices = _appeler_gemini(
@@ -2806,6 +2820,7 @@ def generer_pdf_sujet(texte_sujet):
                 graphiques_pdf[identifiant] = donnees_graphique
                 print("GRAPHIQUE DÉTECTÉ :", donnees_graphique)
                 st.write("TEST GRAPHIQUE :", donnees_graphique)
+                print("GRAPHIQUES PDF :", graphiques_pdf) 
                 
                 lignes_avec_graphiques.append(identifiant)
 
