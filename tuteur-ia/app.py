@@ -1926,7 +1926,7 @@ def generer_pdf_sujet(texte_sujet):
 
             donnees = self.donnees
 
-           type_graphique = donnees.get("type", "bar")
+            type_graphique = donnees.get("type", "bar")
 
            if type_graphique in ("diagramme_barres", "bar_chart"):
               type_graphique = "bar" 
