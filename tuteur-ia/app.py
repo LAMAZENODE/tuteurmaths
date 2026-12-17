@@ -6,11 +6,11 @@ from google.genai import types
 import json      
 import re      
 import stripe          
-   
+  
 import io   
 import os   
 import time
-import random  
+import random 
 import datetime
 if "sujet_genere" not in st.session_state:
     st.session_state.sujet_genere = ""
@@ -1126,55 +1126,19 @@ Utilise exclusivement $...$ pour les formules
 mathématiques.
 
 Réponds en français.
+OBLIGATION POUR LES DIAGRAMMES ET GRAPHIQUES :
 
-OBLIGATION ABSOLUE : GRAPHIQUES ET DIAGRAMMES
+Si un exercice demande de lire, observer ou interpréter
+un diagramme ou un graphique, tu dois obligatoirement
+produire un bloc GRAPHIQUE_JSON contenant toutes les données.
 
-1. Dès qu'un exercice demande d'observer, lire,
-interpréter ou exploiter un graphique ou un diagramme,
-tu dois obligatoirement générer un bloc GRAPHIQUE_JSON.
+Ne remplace jamais un graphique par une description textuelle.
 
-2. INTERDICTION de remplacer un graphique par :
-- Une description textuelle.
-- Un rappel des données sous forme de liste.
-- Un tableau présenté à la place du graphique.
+Le bloc GRAPHIQUE_JSON doit être placé immédiatement
+après l'énoncé de l'exercice concerné.
 
-3. Le bloc GRAPHIQUE_JSON doit être placé immédiatement
-après l'énoncé qui présente le graphique.
-
-4. Le graphique doit contenir toutes les données nécessaires
-pour répondre aux questions de l'exercice.
-
-5. Les données doivent respecter exactement :
-- Les valeurs annoncées dans l'énoncé.
-- L'effectif total annoncé.
-- Les catégories étudiées.
-
-6. FORMAT JSON OBLIGATOIRE :
-
-GRAPHIQUE_JSON:
-{
-  "type": "bar",
-  "titre": "Titre du graphique",
-  "axe_x": ["Catégorie 1", "Catégorie 2", "Catégorie 3"],
-  "axe_y": "Nombre d'élèves",
-  "donnees": [10, 15, 8]
-}
-
-7. RÈGLES DE VALIDATION AVANT DE RÉPONDRE :
-
-- Vérifie que chaque exercice demandant un graphique
-  possède son bloc GRAPHIQUE_JSON.
-- Vérifie que le nombre de catégories correspond
-  au nombre de valeurs.
-- Vérifie que les effectifs sont cohérents.
-- Vérifie que leur somme correspond à l'effectif total
-  annoncé lorsqu'il s'agit d'une répartition complète.
-
-8. Si un graphique est demandé, tu ne dois jamais
-livrer le sujet sans son bloc GRAPHIQUE_JSON.
-
-9. Le JSON doit être valide et complet.
-Ne mets aucun commentaire à l'intérieur du JSON.
+Les données du graphique doivent correspondre exactement
+aux valeurs données dans l'énoncé.
 
 """
 
@@ -2247,7 +2211,6 @@ def generer_pdf_sujet(texte_sujet):
     # VECTEURS
     # --------------------------------------------
 
-
     texte = re.sub(
         r"\\(?:vec|overrightarrow)\{([^{}]+)\}",
         r"→\1",
@@ -2660,56 +2623,43 @@ def generer_pdf_sujet(texte_sujet):
     # ------------------------------------------------
     story = []
 
-    
-informations = {}
-lignes_sujet = []
+    informations = {}
+    lignes_sujet = []
 
-for ligne in texte.split("\n"):
-    ligne = ligne.strip()
+    for ligne in texte.split("\n"):
+        ligne = ligne.strip()
 
-    if not ligne:
-        continue
+        correspondance = re.match(
+            r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
+            ligne,
+            re.IGNORECASE
+        )
 
-    correspondance = re.match(
-        r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
-        ligne,
-        re.IGNORECASE
-    )
+        if correspondance:
+            informations[correspondance.group(1).lower()] = correspondance.group(2)
+        else:
+            lignes_sujet.append(ligne)
 
-    if correspondance:
-        cle = correspondance.group(1).lower()
-        valeur = correspondance.group(2).strip()
-
-        # Ignorer les informations déjà présentes dans le cadre
-        if cle in ("nom", "prénom", "classe", "date",
-                   "durée", "barème", "chapitre", "niveau"):
-
-            informations[cle] = valeur
-
-    else:
-        lignes_sujet.append(ligne)
-
-lignes = lignes_sujet
-
-# Informations de l'évaluation
-nom = informations.get("nom") or "........................"
-prenom = informations.get("prénom") or "........................"
-classe = informations.get("classe") or "........................"
-date = informations.get("date") or "........................"
-duree = informations.get("durée") or "1 heure"
-bareme = informations.get("barème") or "20 points"
-chapitre = informations.get("chapitre") or ""
-niveau = informations.get("niveau") or classe
+    lignes = lignes_sujet
+    # Informations de l'évaluation
+    nom = informations.get("nom", "........................")
+    prenom = informations.get("prénom", "........................")
+    classe = informations.get("classe", "........................")
+    date = informations.get("date", "........................")
+    duree = informations.get("durée", "1 heure")
+    bareme = informations.get("barème", "20 points")
+    chapitre = informations.get("chapitre", "")
+    niveau = informations.get("niveau", classe)
 
 
-story.append(Paragraph(
-     "ÉVALUATION DE MATHÉMATIQUES",
-     style_titre
+    story.append(Paragraph(
+        "ÉVALUATION DE MATHÉMATIQUES",
+        style_titre
     ))
 
-story.append(Spacer(1, 12))
+    story.append(Spacer(1, 12))
 
-tableau_entete = Table(
+    tableau_entete = Table(
         [
             [
                 Paragraph("<b>Nom :</b> " + escape(nom), style_info),
@@ -2731,125 +2681,125 @@ tableau_entete = Table(
         colWidths=[245, 245]
     )
 
-tableau_entete.setStyle(TableStyle([
-    ("BOX", (0, 0), (-1, -1), 1, colors.darkblue),
-    ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
-    ("BACKGROUND", (0, 0), (-1, -1), colors.whitesmoke),
-    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-    ("LEFTPADDING", (0, 0), (-1, -1), 10),
-    ("TOPPADDING", (0, 0), (-1, -1), 9),
-    ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
-    ]))
-story.append(tableau_entete)
-story.append(Spacer(1, 18))
-
-premiere_ligne = True
-
-# CONVERSION DES TABLEAUX MARKDOWN EN TABLEAUX PDF
-tableaux_pdf = {}
-lignes_avec_tableaux = []
-i = 0
-
-while i < len(lignes):
-
-    ligne_actuelle = lignes[i].strip()
-
-    if ligne_actuelle.startswith("|"):
-
-        lignes_tableau = []
-
-        while i < len(lignes) and lignes[i].strip().startswith("|"):
-
-            cellules = [
-                cellule.strip().replace("`", "")
-                for cellule in lignes[i].strip().strip("|").split("|")
-            ]
-
-            lignes_tableau.append(cellules)
-            i += 1
-
-        donnees = []
-
-for numero, cellules in enumerate(lignes_tableau):
-
-    # Ignorer la ligne de séparation Markdown
-    if all(
-        re.fullmatch(r":?-{3,}:?", c.replace(" ", ""))
-        for c in cellules
-    ):
-        continue
-
-    donnees.append(cellules)
-
-if donnees:
-
-    nombre_colonnes = max(len(row) for row in donnees)
-
-    style_cellule = ParagraphStyle(
-        "CelluleTableauPDF",
-        fontName=font_normal,
-        fontSize=8,
-        leading=11,
-        alignment=TA_CENTER
-    )
-
-    donnees_pdf = []
-
-    for numero, row in enumerate(donnees):
-
-        row = row + [""] * (nombre_colonnes - len(row))
-
-        cellules_pdf = []
-
-        for cellule in row:
-            cellule = convertir_latex_pdf(cellule)
-            cellule = escape(cellule)
-
-            if numero == 0:
-                cellule = "<b>" + cellule + "</b>"
-
-            cellules_pdf.append(
-                Paragraph(cellule, style_cellule)
-            )
-
-        donnees_pdf.append(cellules_pdf)
-
-    tableau = Table(
-        donnees_pdf,
-        colWidths=[doc.width / nombre_colonnes] * nombre_colonnes,
-        repeatRows=1
-    )
-
-    tableau.setStyle(TableStyle([
-        ("GRID", (0, 0), (-1, -1), 0.6, colors.grey),
-        ("BACKGROUND", (0, 0), (-1, 0), bleu_clair),
-        ("TEXTCOLOR", (0, 0), (-1, 0), bleu),
+    tableau_entete.setStyle(TableStyle([
+        ("BOX", (0, 0), (-1, -1), 1, colors.darkblue),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.whitesmoke),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 4),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 7),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
     ]))
 
-    identifiant = f"TABLEAUPDF{len(tableaux_pdf)}"
+    story.append(tableau_entete)
+    story.append(Spacer(1, 18))
 
-    tableaux_pdf[identifiant] = tableau
-    lignes_avec_tableaux.append(identifiant)
+    premiere_ligne = True
 
-    continue
+    # CONVERSION DES TABLEAUX MARKDOWN EN TABLEAUX PDF
+    tableaux_pdf = {}
+    lignes_avec_tableaux = []
+    i = 0
 
-lignes_avec_tableaux.append(lignes[i])
-i += 1
+    while i < len(lignes):
 
-lignes = lignes_avec_tableaux
+        ligne_actuelle = lignes[i].strip()
+
+        if ligne_actuelle.startswith("|"):
+
+            lignes_tableau = []
+
+            while i < len(lignes) and lignes[i].strip().startswith("|"):
+                cellules = [
+                    cellule.strip().replace("`", "")
+                    for cellule in lignes[i].strip().strip("|").split("|")
+                ]
+
+                lignes_tableau.append(cellules)
+                i += 1
+
+            donnees = []
+
+            for numero, cellules in enumerate(lignes_tableau):
+
+                # Ignorer la ligne de séparation Markdown
+                if all(
+                    re.fullmatch(r":?-{3,}:?", c.replace(" ", ""))
+                    for c in cellules
+                ):
+                    continue
+
+                donnees.append(cellules)
+
+            if donnees:
+
+                nombre_colonnes = max(len(row) for row in donnees)
+
+                style_cellule = ParagraphStyle(
+                    "CelluleTableauPDF",
+                    fontName=font_normal,
+                    fontSize=8,
+                    leading=11,
+                    alignment=TA_CENTER
+                )
+
+                donnees_pdf = []
+
+                for numero, row in enumerate(donnees):
+
+                    row = row + [""] * (nombre_colonnes - len(row))
+
+                    cellules_pdf = []
+
+                    for cellule in row:
+                        cellule = convertir_latex_pdf(cellule)
+                        cellule = escape(cellule)
+
+                        if numero == 0:
+                            cellule = "<b>" + cellule + "</b>"
+
+                        cellules_pdf.append(
+                            Paragraph(cellule, style_cellule)
+                        )
+
+                    donnees_pdf.append(cellules_pdf)
+
+                tableau = Table(
+                    donnees_pdf,
+                    colWidths=[doc.width / nombre_colonnes] * nombre_colonnes,
+                    repeatRows=1
+                )
+
+                tableau.setStyle(TableStyle([
+                    ("GRID", (0, 0), (-1, -1), 0.6, colors.grey),
+                    ("BACKGROUND", (0, 0), (-1, 0), bleu_clair),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), bleu),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 7),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                ]))
+
+                identifiant = f"TABLEAUPDF{len(tableaux_pdf)}"
+
+                tableaux_pdf[identifiant] = tableau
+                lignes_avec_tableaux.append(identifiant)
+
+            continue
+
+        lignes_avec_tableaux.append(lignes[i])
+        i += 1
+
+    lignes = lignes_avec_tableaux
 
     # ------------------------------------------------
     # EXTRACTION DES GRAPHIQUES JSON
     # ------------------------------------------------
 
-     graphiques_pdf = {}
-     lignes_avec_graphiques = []
+    graphiques_pdf = {}
+    lignes_avec_graphiques = []
 
     i = 0
 
