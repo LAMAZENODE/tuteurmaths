@@ -1,7 +1,7 @@
 import urllib.parse   
 import streamlit as st
 from google import genai   
-from google.genai import types    
+from google.genai import types     
      
 import json      
 import re      
@@ -1906,6 +1906,7 @@ def generer_pdf_sujet(texte_sujet):
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     
+   
     # ------------------------------------------------
     # DESSIN DES GRAPHIQUES STATISTIQUES
     # ------------------------------------------------
@@ -1926,23 +1927,41 @@ def generer_pdf_sujet(texte_sujet):
             donnees = self.donnees
 
             type_graphique = donnees.get("type", "bar")
-            if type_graphique == "diagramme_barres":
-               type_graphique = "bar" 
-            titre = donnees.get("titre", "")
 
-            # Compatibilité avec les deux formats d'axes
+            if type_graphique == "diagramme_barres":
+                type_graphique = "bar"
+
+            # Compatibilité avec les noms de champs de Gemini
+            titre = donnees.get("titre", donnees.get("title", ""))
+
             axe_x = donnees.get(
                 "axe_horizontal",
-                donnees.get("axe_x", "")
+                donnees.get("axe_x", donnees.get("xAxis", ""))
             )
 
             axe_y = donnees.get(
                 "axe_vertical",
-                donnees.get("axe_y", "")
+                donnees.get("axe_y", donnees.get("yAxis", ""))
             )
 
-            
-            valeurs = donnees.get("donnees", [])
+            valeurs = donnees.get(
+                "donnees",
+                donnees.get("data", [])
+            )
+
+            # Conversion du format sport/effectif vers x/y
+            if isinstance(valeurs, list) and valeurs and isinstance(valeurs[0], dict):
+
+                valeurs = [
+                    {
+                        "x": d.get("x", d.get("sport", "")),
+                        "y": d.get("y", d.get("effectif", 0))
+                    }
+                    for d in valeurs
+                ]
+
+            # GARDE ICI LA SUITE DE TON CODE EXISTANT
+
 
             # Les tableaux ne sont pas des graphiques
             if type_graphique == "table":
