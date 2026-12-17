@@ -2707,7 +2707,7 @@ story.append(Paragraph(
      style_titre
     ))
 
-    story.append(Spacer(1, 12))
+story.append(Spacer(1, 12))
 
     tableau_entete = Table(
         [
