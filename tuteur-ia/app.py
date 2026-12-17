@@ -7,7 +7,7 @@ import json
 import re      
 import stripe          
   
-import io  
+import io   
 import os   
 import time
 import random 
@@ -1940,9 +1940,12 @@ def generer_pdf_sujet(texte_sujet):
             )
 
             axe_y = donnees.get(
-                "axe_vertical",
-                donnees.get("axe_y", donnees.get("yAxis", ""))
-            )
+              "axe_vertical",
+               donnees.get(
+                   "axe_y",
+                   donnees.get("yAxis", donnees.get("yAxisLabel", ""))
+    )
+)
 
             valeurs = donnees.get(
                 "donnees",
