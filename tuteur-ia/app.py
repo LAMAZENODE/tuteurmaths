@@ -1928,8 +1928,8 @@ def generer_pdf_sujet(texte_sujet):
 
             type_graphique = donnees.get("type", "bar")
 
-           if type_graphique in ("diagramme_barres", "bar_chart"):
-              type_graphique = "bar" 
+            if type_graphique in ("diagramme_barres", "bar_chart"):
+               type_graphique = "bar" 
 
             # Compatibilité avec les noms de champs de Gemini
             titre = donnees.get("titre", donnees.get("title", ""))
