@@ -2848,8 +2848,8 @@ lignes = lignes_avec_tableaux
     # EXTRACTION DES GRAPHIQUES JSON
     # ------------------------------------------------
 
-    graphiques_pdf = {}
-    lignes_avec_graphiques = []
+     graphiques_pdf = {}
+     lignes_avec_graphiques = []
 
     i = 0
 
