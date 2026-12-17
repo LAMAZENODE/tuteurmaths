@@ -1,13 +1,13 @@
 import urllib.parse   
 import streamlit as st
-from google import genai  
-from google.genai import types    
+from google import genai   
+from google.genai import types     
      
 import json      
 import re      
-import stripe         
+import stripe          
   
-import io  
+import io   
 import os   
 import time
 import random 
@@ -1126,6 +1126,20 @@ Utilise exclusivement $...$ pour les formules
 mathématiques.
 
 Réponds en français.
+OBLIGATION POUR LES DIAGRAMMES ET GRAPHIQUES :
+
+Si un exercice demande de lire, observer ou interpréter
+un diagramme ou un graphique, tu dois obligatoirement
+produire un bloc GRAPHIQUE_JSON contenant toutes les données.
+
+Ne remplace jamais un graphique par une description textuelle.
+
+Le bloc GRAPHIQUE_JSON doit être placé immédiatement
+après l'énoncé de l'exercice concerné.
+
+Les données du graphique doivent correspondre exactement
+aux valeurs données dans l'énoncé.
+
 """
 
                     exercices = _appeler_gemini(
@@ -1892,6 +1906,7 @@ def generer_pdf_sujet(texte_sujet):
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     
+   
     # ------------------------------------------------
     # DESSIN DES GRAPHIQUES STATISTIQUES
     # ------------------------------------------------
@@ -1912,23 +1927,44 @@ def generer_pdf_sujet(texte_sujet):
             donnees = self.donnees
 
             type_graphique = donnees.get("type", "bar")
-            if type_graphique == "diagramme_barres":
-               type_graphique = "bar" 
-            titre = donnees.get("titre", "")
 
-            # Compatibilité avec les deux formats d'axes
+            if type_graphique in ("diagramme_barres", "bar_chart"):
+               type_graphique = "bar" 
+
+            # Compatibilité avec les noms de champs de Gemini
+            titre = donnees.get("titre", donnees.get("title", ""))
+
             axe_x = donnees.get(
                 "axe_horizontal",
-                donnees.get("axe_x", "")
+                donnees.get("axe_x", donnees.get("xAxis", ""))
             )
 
             axe_y = donnees.get(
-                "axe_vertical",
-                donnees.get("axe_y", "")
+              "axe_vertical",
+               donnees.get(
+                   "axe_y",
+                   donnees.get("yAxis", donnees.get("yAxisLabel", ""))
+    )
+)
+
+            valeurs = donnees.get(
+                "donnees",
+                donnees.get("data", [])
             )
 
-            
-            valeurs = donnees.get("donnees", [])
+            # Conversion du format sport/effectif vers x/y
+            if isinstance(valeurs, list) and valeurs and isinstance(valeurs[0], dict):
+
+                valeurs = [
+                    {
+                        "x": d.get("x", d.get("sport", "")),
+                        "y": d.get("y", d.get("effectif", 0))
+                    }
+                    for d in valeurs
+                ]
+
+            # GARDE ICI LA SUITE DE TON CODE EXISTANT
+
 
             # Les tableaux ne sont pas des graphiques
             if type_graphique == "table":
@@ -2806,6 +2842,7 @@ def generer_pdf_sujet(texte_sujet):
                 graphiques_pdf[identifiant] = donnees_graphique
                 print("GRAPHIQUE DÉTECTÉ :", donnees_graphique)
                 st.write("TEST GRAPHIQUE :", donnees_graphique)
+                print("GRAPHIQUES PDF :", graphiques_pdf) 
                 
                 lignes_avec_graphiques.append(identifiant)
 
