@@ -10,7 +10,7 @@ import stripe
 import io   
 import os   
 import time
-import random 
+import random  
 import datetime
 if "sujet_genere" not in st.session_state:
     st.session_state.sujet_genere = ""
@@ -1126,19 +1126,55 @@ Utilise exclusivement $...$ pour les formules
 mathématiques.
 
 Réponds en français.
-OBLIGATION POUR LES DIAGRAMMES ET GRAPHIQUES :
 
-Si un exercice demande de lire, observer ou interpréter
-un diagramme ou un graphique, tu dois obligatoirement
-produire un bloc GRAPHIQUE_JSON contenant toutes les données.
+OBLIGATION ABSOLUE : GRAPHIQUES ET DIAGRAMMES
 
-Ne remplace jamais un graphique par une description textuelle.
+1. Dès qu'un exercice demande d'observer, lire,
+interpréter ou exploiter un graphique ou un diagramme,
+tu dois obligatoirement générer un bloc GRAPHIQUE_JSON.
 
-Le bloc GRAPHIQUE_JSON doit être placé immédiatement
-après l'énoncé de l'exercice concerné.
+2. INTERDICTION de remplacer un graphique par :
+- Une description textuelle.
+- Un rappel des données sous forme de liste.
+- Un tableau présenté à la place du graphique.
 
-Les données du graphique doivent correspondre exactement
-aux valeurs données dans l'énoncé.
+3. Le bloc GRAPHIQUE_JSON doit être placé immédiatement
+après l'énoncé qui présente le graphique.
+
+4. Le graphique doit contenir toutes les données nécessaires
+pour répondre aux questions de l'exercice.
+
+5. Les données doivent respecter exactement :
+- Les valeurs annoncées dans l'énoncé.
+- L'effectif total annoncé.
+- Les catégories étudiées.
+
+6. FORMAT JSON OBLIGATOIRE :
+
+GRAPHIQUE_JSON:
+{
+  "type": "bar",
+  "titre": "Titre du graphique",
+  "axe_x": ["Catégorie 1", "Catégorie 2", "Catégorie 3"],
+  "axe_y": "Nombre d'élèves",
+  "donnees": [10, 15, 8]
+}
+
+7. RÈGLES DE VALIDATION AVANT DE RÉPONDRE :
+
+- Vérifie que chaque exercice demandant un graphique
+  possède son bloc GRAPHIQUE_JSON.
+- Vérifie que le nombre de catégories correspond
+  au nombre de valeurs.
+- Vérifie que les effectifs sont cohérents.
+- Vérifie que leur somme correspond à l'effectif total
+  annoncé lorsqu'il s'agit d'une répartition complète.
+
+8. Si un graphique est demandé, tu ne dois jamais
+livrer le sujet sans son bloc GRAPHIQUE_JSON.
+
+9. Le JSON doit être valide et complet.
+Ne mets aucun commentaire à l'intérieur du JSON.
 
 """
 
