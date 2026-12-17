@@ -2744,64 +2744,68 @@ story.append(tableau_entete)
 story.append(Spacer(1, 18))
 
 premiere_ligne = True
- # CONVERSION DES TABLEAUX MARKDOWN EN TABLEAUX PDF
+
+# CONVERSION DES TABLEAUX MARKDOWN EN TABLEAUX PDF
 tableaux_pdf = {}
 lignes_avec_tableaux = []
 i = 0
 
 while i < len(lignes):
 
-   ligne_actuelle = lignes[i].strip()
+    ligne_actuelle = lignes[i].strip()
 
-   if ligne_actuelle.startswith("|"):
+    if ligne_actuelle.startswith("|"):
 
-      lignes_tableau = []
+        lignes_tableau = []
 
-while i < len(lignes) and lignes[i].strip().startswith("|"):
-                cellules = [
-                    cellule.strip().replace("`", "")
-                    for cellule in lignes[i].strip().strip("|").split("|")
-                ]
+        while i < len(lignes) and lignes[i].strip().startswith("|"):
 
-                lignes_tableau.append(cellules)
-                i += 1
+            cellules = [
+                cellule.strip().replace("`", "")
+                for cellule in lignes[i].strip().strip("|").split("|")
+            ]
 
-            donnees = []
+            lignes_tableau.append(cellules)
+            i += 1
 
-            for numero, cellules in enumerate(lignes_tableau):
+        donnees = []
 
-                # Ignorer la ligne de séparation Markdown
-                if all(
-                    re.fullmatch(r":?-{3,}:?", c.replace(" ", ""))
-                    for c in cellules
-                ):
-                    continue
+        for numero, cellules in enumerate(lignes_tableau):
 
-                donnees.append(cellules)
+            # Ignorer la ligne de séparation Markdown
+            if all(
+                re.fullmatch(r":?-{3,}:?", c.replace(" ", ""))
+                for c in cellules
+            ):
+                continue
 
-            if donnees:
+            donnees.append(cellules)
 
-                nombre_colonnes = max(len(row) for row in donnees)
+        if donnees:
 
-                style_cellule = ParagraphStyle(
-                    "CelluleTableauPDF",
-                    fontName=font_normal,
-                    fontSize=8,
-                    leading=11,
-                    alignment=TA_CENTER
-                )
+            nombre_colonnes = max(len(row) for row in donnees)
 
-                donnees_pdf = []
+            style_cellule = ParagraphStyle(
+                "CelluleTableauPDF",
+                fontName=font_normal,
+                fontSize=8,
+                leading=11,
+                alignment=TA_CENTER
+            )
 
-                for numero, row in enumerate(donnees):
+            donnees_pdf = []
 
-                    row = row + [""] * (nombre_colonnes - len(row))
+            for numero, row in enumerate(donnees):
 
-                    cellules_pdf = []
+                row = row + [""] * (nombre_colonnes - len(row))
 
-                    for cellule in row:
-                        cellule = convertir_latex_pdf(cellule)
-                        cellule = escape(cellule)
+                cellules_pdf = []
+
+                for cellule in row:
+                    cellule = convertir_latex_pdf(cellule)
+                    cellule = escape(cellule)
+
+
 
                         if numero == 0:
                             cellule = "<b>" + cellule + "</b>"
