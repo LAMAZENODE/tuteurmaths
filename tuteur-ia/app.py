@@ -2749,13 +2749,13 @@ tableaux_pdf = {}
 lignes_avec_tableaux = []
 i = 0
 
-    while i < len(lignes):
+while i < len(lignes):
 
-        ligne_actuelle = lignes[i].strip()
+   ligne_actuelle = lignes[i].strip()
 
-        if ligne_actuelle.startswith("|"):
+   if ligne_actuelle.startswith("|"):
 
-            lignes_tableau = []
+      lignes_tableau = []
 
             while i < len(lignes) and lignes[i].strip().startswith("|"):
                 cellules = [
