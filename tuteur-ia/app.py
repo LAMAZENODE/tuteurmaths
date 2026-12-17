@@ -2770,81 +2770,79 @@ while i < len(lignes):
 
         donnees = []
 
-        for numero, cellules in enumerate(lignes_tableau):
+for numero, cellules in enumerate(lignes_tableau):
 
-            # Ignorer la ligne de séparation Markdown
-            if all(
-                re.fullmatch(r":?-{3,}:?", c.replace(" ", ""))
-                for c in cellules
-            ):
-                continue
+    # Ignorer la ligne de séparation Markdown
+    if all(
+        re.fullmatch(r":?-{3,}:?", c.replace(" ", ""))
+        for c in cellules
+    ):
+        continue
 
-            donnees.append(cellules)
+    donnees.append(cellules)
 
-        if donnees:
+if donnees:
 
-            nombre_colonnes = max(len(row) for row in donnees)
+    nombre_colonnes = max(len(row) for row in donnees)
 
-            style_cellule = ParagraphStyle(
-                "CelluleTableauPDF",
-                fontName=font_normal,
-                fontSize=8,
-                leading=11,
-                alignment=TA_CENTER
+    style_cellule = ParagraphStyle(
+        "CelluleTableauPDF",
+        fontName=font_normal,
+        fontSize=8,
+        leading=11,
+        alignment=TA_CENTER
+    )
+
+    donnees_pdf = []
+
+    for numero, row in enumerate(donnees):
+
+        row = row + [""] * (nombre_colonnes - len(row))
+
+        cellules_pdf = []
+
+        for cellule in row:
+            cellule = convertir_latex_pdf(cellule)
+            cellule = escape(cellule)
+
+            if numero == 0:
+                cellule = "<b>" + cellule + "</b>"
+
+            cellules_pdf.append(
+                Paragraph(cellule, style_cellule)
             )
 
-            donnees_pdf = []
+        donnees_pdf.append(cellules_pdf)
 
-            for numero, row in enumerate(donnees):
+    tableau = Table(
+        donnees_pdf,
+        colWidths=[doc.width / nombre_colonnes] * nombre_colonnes,
+        repeatRows=1
+    )
 
-                row = row + [""] * (nombre_colonnes - len(row))
+    tableau.setStyle(TableStyle([
+        ("GRID", (0, 0), (-1, -1), 0.6, colors.grey),
+        ("BACKGROUND", (0, 0), (-1, 0), bleu_clair),
+        ("TEXTCOLOR", (0, 0), (-1, 0), bleu),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+    ]))
 
-                cellules_pdf = []
+    identifiant = f"TABLEAUPDF{len(tableaux_pdf)}"
 
-                for cellule in row:
-                    cellule = convertir_latex_pdf(cellule)
-                    cellule = escape(cellule)
+    tableaux_pdf[identifiant] = tableau
+    lignes_avec_tableaux.append(identifiant)
 
+    continue
 
+lignes_avec_tableaux.append(lignes[i])
+i += 1
 
-                        if numero == 0:
-                            cellule = "<b>" + cellule + "</b>"
-
-                        cellules_pdf.append(
-                            Paragraph(cellule, style_cellule)
-                        )
-
-                    donnees_pdf.append(cellules_pdf)
-
-                tableau = Table(
-                    donnees_pdf,
-                    colWidths=[doc.width / nombre_colonnes] * nombre_colonnes,
-                    repeatRows=1
-                )
-
-                tableau.setStyle(TableStyle([
-                    ("GRID", (0, 0), (-1, -1), 0.6, colors.grey),
-                    ("BACKGROUND", (0, 0), (-1, 0), bleu_clair),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), bleu),
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 4),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-                    ("TOPPADDING", (0, 0), (-1, -1), 7),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-                ]))
-
-                identifiant = f"TABLEAUPDF{len(tableaux_pdf)}"
-
-                tableaux_pdf[identifiant] = tableau
-                lignes_avec_tableaux.append(identifiant)
-
-            continue
-
-        lignes_avec_tableaux.append(lignes[i])
-        i += 1
-
-    lignes = lignes_avec_tableaux
+lignes = lignes_avec_tableaux
 
     # ------------------------------------------------
     # EXTRACTION DES GRAPHIQUES JSON
