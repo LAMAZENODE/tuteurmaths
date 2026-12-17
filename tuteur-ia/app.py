@@ -2709,7 +2709,7 @@ story.append(Paragraph(
 
 story.append(Spacer(1, 12))
 
-    tableau_entete = Table(
+tableau_entete = Table(
         [
             [
                 Paragraph("<b>Nom :</b> " + escape(nom), style_info),
