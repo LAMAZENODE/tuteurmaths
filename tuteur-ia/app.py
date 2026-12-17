@@ -2743,7 +2743,7 @@ tableau_entete.setStyle(TableStyle([
 story.append(tableau_entete)
 story.append(Spacer(1, 18))
 
-    premiere_ligne = True
+premiere_ligne = True
 
     # CONVERSION DES TABLEAUX MARKDOWN EN TABLEAUX PDF
     tableaux_pdf = {}
