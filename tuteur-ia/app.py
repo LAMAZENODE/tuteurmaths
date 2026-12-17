@@ -2702,9 +2702,9 @@ chapitre = informations.get("chapitre") or ""
 niveau = informations.get("niveau") or classe
 
 
-    story.append(Paragraph(
-        "ÉVALUATION DE MATHÉMATIQUES",
-        style_titre
+story.append(Paragraph(
+     "ÉVALUATION DE MATHÉMATIQUES",
+     style_titre
     ))
 
     story.append(Spacer(1, 12))
