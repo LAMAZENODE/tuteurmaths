@@ -5,7 +5,7 @@ from google.genai import types
      
 import json      
 import re      
-import stripe         
+import stripe          
   
 import io  
 import os   
@@ -1926,10 +1926,10 @@ def generer_pdf_sujet(texte_sujet):
 
             donnees = self.donnees
 
-            type_graphique = donnees.get("type", "bar")
+           type_graphique = donnees.get("type", "bar")
 
-            if type_graphique == "diagramme_barres":
-                type_graphique = "bar"
+           if type_graphique in ("diagramme_barres", "bar_chart"):
+              type_graphique = "bar" 
 
             # Compatibilité avec les noms de champs de Gemini
             titre = donnees.get("titre", donnees.get("title", ""))
