@@ -2757,7 +2757,7 @@ while i < len(lignes):
 
       lignes_tableau = []
 
-            while i < len(lignes) and lignes[i].strip().startswith("|"):
+while i < len(lignes) and lignes[i].strip().startswith("|"):
                 cellules = [
                     cellule.strip().replace("`", "")
                     for cellule in lignes[i].strip().strip("|").split("|")
