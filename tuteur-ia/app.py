@@ -6,7 +6,7 @@ from google.genai import types
 import json      
 import re      
 import stripe          
-  
+   
 import io   
 import os   
 import time
@@ -2247,6 +2247,7 @@ def generer_pdf_sujet(texte_sujet):
     # VECTEURS
     # --------------------------------------------
 
+
     texte = re.sub(
         r"\\(?:vec|overrightarrow)\{([^{}]+)\}",
         r"→\1",
@@ -2659,33 +2660,46 @@ def generer_pdf_sujet(texte_sujet):
     # ------------------------------------------------
     story = []
 
-    informations = {}
-    lignes_sujet = []
+    
+informations = {}
+lignes_sujet = []
 
-    for ligne in texte.split("\n"):
-        ligne = ligne.strip()
+for ligne in texte.split("\n"):
+    ligne = ligne.strip()
 
-        correspondance = re.match(
-            r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
-            ligne,
-            re.IGNORECASE
-        )
+    if not ligne:
+        continue
 
-        if correspondance:
-            informations[correspondance.group(1).lower()] = correspondance.group(2)
-        else:
-            lignes_sujet.append(ligne)
+    correspondance = re.match(
+        r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
+        ligne,
+        re.IGNORECASE
+    )
 
-    lignes = lignes_sujet
-    # Informations de l'évaluation
-    nom = informations.get("nom", "........................")
-    prenom = informations.get("prénom", "........................")
-    classe = informations.get("classe", "........................")
-    date = informations.get("date", "........................")
-    duree = informations.get("durée", "1 heure")
-    bareme = informations.get("barème", "20 points")
-    chapitre = informations.get("chapitre", "")
-    niveau = informations.get("niveau", classe)
+    if correspondance:
+        cle = correspondance.group(1).lower()
+        valeur = correspondance.group(2).strip()
+
+        # Ignorer les informations déjà présentes dans le cadre
+        if cle in ("nom", "prénom", "classe", "date",
+                   "durée", "barème", "chapitre", "niveau"):
+
+            informations[cle] = valeur
+
+    else:
+        lignes_sujet.append(ligne)
+
+lignes = lignes_sujet
+
+# Informations de l'évaluation
+nom = informations.get("nom") or "........................"
+prenom = informations.get("prénom") or "........................"
+classe = informations.get("classe") or "........................"
+date = informations.get("date") or "........................"
+duree = informations.get("durée") or "1 heure"
+bareme = informations.get("barème") or "20 points"
+chapitre = informations.get("chapitre") or ""
+niveau = informations.get("niveau") or classe
 
 
     story.append(Paragraph(
