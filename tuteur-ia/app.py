@@ -2744,11 +2744,10 @@ story.append(tableau_entete)
 story.append(Spacer(1, 18))
 
 premiere_ligne = True
-
-    # CONVERSION DES TABLEAUX MARKDOWN EN TABLEAUX PDF
-    tableaux_pdf = {}
-    lignes_avec_tableaux = []
-    i = 0
+ # CONVERSION DES TABLEAUX MARKDOWN EN TABLEAUX PDF
+tableaux_pdf = {}
+lignes_avec_tableaux = []
+i = 0
 
     while i < len(lignes):
 
