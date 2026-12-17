@@ -2731,18 +2731,17 @@ tableau_entete = Table(
         colWidths=[245, 245]
     )
 
-    tableau_entete.setStyle(TableStyle([
-        ("BOX", (0, 0), (-1, -1), 1, colors.darkblue),
-        ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("BACKGROUND", (0, 0), (-1, -1), colors.whitesmoke),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+tableau_entete.setStyle(TableStyle([
+    ("BOX", (0, 0), (-1, -1), 1, colors.darkblue),
+    ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
+    ("BACKGROUND", (0, 0), (-1, -1), colors.whitesmoke),
+    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+    ("LEFTPADDING", (0, 0), (-1, -1), 10),
+    ("TOPPADDING", (0, 0), (-1, -1), 9),
+    ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
     ]))
-
-    story.append(tableau_entete)
-    story.append(Spacer(1, 18))
+story.append(tableau_entete)
+story.append(Spacer(1, 18))
 
     premiere_ligne = True
 
