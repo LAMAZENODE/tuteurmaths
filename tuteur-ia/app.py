@@ -6,7 +6,7 @@ from google.genai import types
 import json      
 import re       
 import stripe          
-  
+   
 import io   
 import os   
 import time
@@ -1611,7 +1611,13 @@ def generer_pdf_sujet(texte_sujet):
             creer_fraction,
             texte
         )
-       
+        # Conversion des balises HTML super en exposants ReportLab
+        texte = re.sub(
+            r'<super>(.*?)</super>',
+            r'<super>\1</super>',
+            texte,
+            flags=re.DOTALL
+        )
         # Conversion des puissances en exposants ReportLab
         texte = re.sub(
             r'\^\{([^{}]+)\}',
