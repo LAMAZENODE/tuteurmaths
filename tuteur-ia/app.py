@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types     
      
 import json      
-import re      
+import re       
 import stripe          
   
 import io   
@@ -1607,10 +1607,24 @@ def generer_pdf_sujet(texte_sujet):
 
         texte = re.sub(
             r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)/'
-            r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)',
+            r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)', 
             creer_fraction,
             texte
         )
+        # Convertir les puissances en véritables exposants PDF
+        texte = re.sub(
+            r'\^\{([^{}]+)\}',
+            r'<super>\1</super>',
+            texte
+        )
+
+        # Convertir également les puissances simples : x^2, e^5
+        texte = re.sub(
+            r'\^([0-9]+)',
+            r'<super>\1</super>',
+            texte
+        )
+         
         return texte, images
 
   
