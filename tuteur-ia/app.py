@@ -1,14 +1,14 @@
 import urllib.parse   
 import streamlit as st
-from google import genai    
+from google import genai   
 from google.genai import types     
-      
+     
 import json      
-import re       
-import stripe           
-   
+import re      
+import stripe          
+  
 import io   
-import os    
+import os   
 import time
 import random 
 import datetime
@@ -1607,30 +1607,10 @@ def generer_pdf_sujet(texte_sujet):
 
         texte = re.sub(
             r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)/'
-            r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)', 
+            r'\(([^()]*(?:\([^()]*\)[^()]*)*)\)',
             creer_fraction,
             texte
         )
-# Nettoyage des exposants HTML pour ReportLab
-texte = re.sub(
-    r'<super>(.*?)</super>',
-    lambda m: "<super>" + m.group(1) + "</super>",
-    texte,
-    flags=re.DOTALL
-)
-        # Conversion des puissances en exposants ReportLab
-          texte = re.sub(
-            r'\^\{([^{}]+)\}',
-            r'<super>\1</super>',
-            texte
-        )
-
-        texte = re.sub(
-            r'\^([a-zA-Z0-9]+)',
-            r'<super>\1</super>',
-            texte
-        )
-         
         return texte, images
 
   
@@ -2818,7 +2798,6 @@ texte = re.sub(
     # EXTRACTION DES GRAPHIQUES JSON
     # ------------------------------------------------
 
-  
     graphiques_pdf = {}
     lignes_avec_graphiques = []
 
@@ -2827,6 +2806,7 @@ texte = re.sub(
     while i < len(lignes):
 
         ligne = lignes[i].strip()
+        print("LIGNE ANALYSÉE :", repr(ligne)) 
 
         if ligne.startswith("GRAPHIQUE_JSON:"):
 
@@ -2835,10 +2815,12 @@ texte = re.sub(
             )[1].strip()
 
             morceaux = [contenu_json] if contenu_json else []
+
             j = i + 1
             donnees_graphique = None
 
             while True:
+
                 try:
                     donnees_graphique = json.loads(
                         "\n".join(morceaux)
@@ -2850,7 +2832,7 @@ texte = re.sub(
                     if j >= len(lignes):
                         break
 
-                    morceaux.append(lignes[j].strip())
+                    morceaux.append(lignes[j])
                     j += 1
 
             if donnees_graphique is not None:
@@ -2858,9 +2840,14 @@ texte = re.sub(
                 identifiant = f"GRAPHIQUEPDF{len(graphiques_pdf)}"
 
                 graphiques_pdf[identifiant] = donnees_graphique
+                print("GRAPHIQUE DÉTECTÉ :", donnees_graphique)
+                st.write("TEST GRAPHIQUE :", donnees_graphique)
+                print("GRAPHIQUES PDF :", graphiques_pdf) 
+                
                 lignes_avec_graphiques.append(identifiant)
 
             else:
+
                 lignes_avec_graphiques.append(
                     "Graphique non disponible : données incorrectes."
                 )
@@ -2873,6 +2860,7 @@ texte = re.sub(
 
     lignes = lignes_avec_graphiques
 
+   
     for ligne in lignes:
         ligne = ligne.strip()
        
