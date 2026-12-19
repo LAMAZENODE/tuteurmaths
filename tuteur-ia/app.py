@@ -1619,7 +1619,7 @@ texte = re.sub(
     flags=re.DOTALL
 )
         # Conversion des puissances en exposants ReportLab
-        texte = re.sub(
+         texte = re.sub(
             r'\^\{([^{}]+)\}',
             r'<super>\1</super>',
             texte
