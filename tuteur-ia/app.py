@@ -2,7 +2,7 @@ import urllib.parse
 import streamlit as st
 from google import genai   
 from google.genai import types     
-     
+      
 import json      
 import re       
 import stripe          
@@ -1611,16 +1611,16 @@ def generer_pdf_sujet(texte_sujet):
             creer_fraction,
             texte
         )
-        # Convertir les puissances en véritables exposants PDF
+       
+        # Conversion des puissances en exposants ReportLab
         texte = re.sub(
             r'\^\{([^{}]+)\}',
             r'<super>\1</super>',
             texte
         )
 
-        # Convertir également les puissances simples : x^2, e^5
         texte = re.sub(
-            r'\^([0-9]+)',
+            r'\^([a-zA-Z0-9]+)',
             r'<super>\1</super>',
             texte
         )
