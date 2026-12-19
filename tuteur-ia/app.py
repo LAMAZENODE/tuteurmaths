@@ -1,6 +1,6 @@
 import urllib.parse   
 import streamlit as st
-from google import genai   
+from google import genai    
 from google.genai import types     
       
 import json      
@@ -2818,6 +2818,7 @@ def generer_pdf_sujet(texte_sujet):
     # EXTRACTION DES GRAPHIQUES JSON
     # ------------------------------------------------
 
+  
     graphiques_pdf = {}
     lignes_avec_graphiques = []
 
@@ -2826,7 +2827,6 @@ def generer_pdf_sujet(texte_sujet):
     while i < len(lignes):
 
         ligne = lignes[i].strip()
-        print("LIGNE ANALYSÉE :", repr(ligne)) 
 
         if ligne.startswith("GRAPHIQUE_JSON:"):
 
@@ -2835,12 +2835,10 @@ def generer_pdf_sujet(texte_sujet):
             )[1].strip()
 
             morceaux = [contenu_json] if contenu_json else []
-
             j = i + 1
             donnees_graphique = None
 
             while True:
-
                 try:
                     donnees_graphique = json.loads(
                         "\n".join(morceaux)
@@ -2852,7 +2850,7 @@ def generer_pdf_sujet(texte_sujet):
                     if j >= len(lignes):
                         break
 
-                    morceaux.append(lignes[j])
+                    morceaux.append(lignes[j].strip())
                     j += 1
 
             if donnees_graphique is not None:
@@ -2860,14 +2858,9 @@ def generer_pdf_sujet(texte_sujet):
                 identifiant = f"GRAPHIQUEPDF{len(graphiques_pdf)}"
 
                 graphiques_pdf[identifiant] = donnees_graphique
-                print("GRAPHIQUE DÉTECTÉ :", donnees_graphique)
-                st.write("TEST GRAPHIQUE :", donnees_graphique)
-                print("GRAPHIQUES PDF :", graphiques_pdf) 
-                
                 lignes_avec_graphiques.append(identifiant)
 
             else:
-
                 lignes_avec_graphiques.append(
                     "Graphique non disponible : données incorrectes."
                 )
@@ -2880,7 +2873,6 @@ def generer_pdf_sujet(texte_sujet):
 
     lignes = lignes_avec_graphiques
 
-   
     for ligne in lignes:
         ligne = ligne.strip()
        
