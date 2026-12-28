@@ -7,7 +7,7 @@ import json
 import re       
 import stripe           
   
-import io   
+import io    
 import os   
 import time
 import random 
@@ -3793,59 +3793,67 @@ def verifier_derives_sujet_sympy(texte_sujet):
         )
  
    
+    exercices = re.split(
+        r"(?im)^\s*(?:\*\*)?exercice\s+\d+",
+        texte_sujet
+    )
 
-    for nom, expression in motif_fonction.findall(texte_sujet):
-        try:
-            fonctions[nom.lower()] = convertir_expression(expression)
-        except Exception:
-            erreurs.append(
-                f"Fonction {nom}(x) impossible à analyser : "
-                f"{expression.strip()}"
+    for exercice in exercices:
+
+        fonctions = {}
+
+        for nom, expression in motif_fonction.findall(exercice):
+            try:
+                fonctions[nom.lower()] = convertir_expression(expression)
+
+            except Exception:
+                erreurs.append(
+                    f"Fonction {nom}(x) impossible à analyser : "
+                    f"{expression.strip()}"
+                )
+
+        for nom, expression in motif_derivee.findall(exercice):
+
+            try:
+                derivee_annoncee = convertir_expression(expression)
+
+            except Exception:
+                erreurs.append(
+                    f"Dérivée de {nom}(x) impossible à analyser : "
+                    f"{expression.strip()}"
+                )
+                continue
+
+            nom = nom.lower()
+
+            if nom not in fonctions:
+                erreurs.append(
+                    f"Impossible de vérifier la dérivée de {nom}(x) : "
+                    "fonction de départ introuvable dans cet exercice."
+                )
+                continue
+
+            derivee_reelle = sp.diff(
+                fonctions[nom],
+                sp.Symbol("x")
             )
 
-    for nom, expression in motif_derivee.findall(texte_sujet):
-        try:
-            derivees[nom.lower()] = convertir_expression(expression)
-        except Exception:
-            erreurs.append(
-                f"Dérivée de {nom}(x) impossible à analyser : "
-                f"{expression.strip()}"
+            difference = sp.simplify(
+                sp.together(
+                    derivee_reelle - derivee_annoncee
+                )
             )
-    print("FONCTIONS EXTRAITES :", fonctions)
-    print("DÉRIVÉES EXTRAITES :", derivees)
-    print("ERREURS D'ANALYSE :", erreurs)     
 
-    # Comparaison entre la dérivée annoncée et la dérivée réelle
-    for nom, derivee_annoncee in derivees.items():
+            print("FONCTION DE DÉPART :", fonctions[nom])
+            print("DÉRIVÉE CALCULÉE :", derivee_reelle)
+            print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
+            print("DIFFÉRENCE FINALE :", difference)
 
-        if nom not in fonctions:
-            erreurs.append(
-                f"Impossible de vérifier la dérivée de {nom}(x) : "
-                "fonction de départ introuvable."
-            )
-            continue
-
-        derivee_reelle = sp.diff(
-            fonctions[nom],
-            sp.Symbol("x")
-        )
-
-        difference = sp.simplify(
-            sp.together(derivee_reelle - derivee_annoncee)
-        )
-
-        print("FONCTION DE DÉPART :", fonctions[nom])
-        print("DÉRIVÉE CALCULÉE :", derivee_reelle)
-        print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
-        print("DIFFÉRENCE FINALE :", difference)
-
-        if difference != 0:
-            erreurs.append(
-                f"Dérivée incorrecte pour {nom}(x). "
-                f"Dérivée annoncée : {derivee_annoncee}. "
-                f"La comparaison avec la fonction de départ "
-                "n'est pas satisfaisante."
-            )
+            if difference != 0:
+                erreurs.append(
+                    f"Dérivée incorrecte pour {nom}(x). "
+                    f"Dérivée annoncée : {derivee_annoncee}."
+                )
 
     return len(erreurs) == 0, erreurs
 
