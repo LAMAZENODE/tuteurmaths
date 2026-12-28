@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types     
      
 import json      
-import re       
+import re        
 import stripe            
    
 import io    
@@ -3667,12 +3667,12 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
     # Recherche des fonctions et de leurs dérivées annoncées
     motif_fonction = re.compile(
-        r"\$?([fgh])\(([xt])\)\s*=\s*(.*?)\$?",
+        r"\$?([fgh])\(([xt])\)\s*=\s*([^$\n]+)",
         re.IGNORECASE
     )
 
     motif_derivee = re.compile(
-        r"\$?([fgh])['′]\(([xt])\)\s*=\s*(.*?)\$?",
+        r"\$?([fgh])['′]\(([xt])\)\s*=\s*([^$\n]+)",
         re.IGNORECASE
     )
     
@@ -3686,6 +3686,18 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
         # Conversions mathématiques
         expression = expression.replace("^", "**")
+        # Conversion de e^x en exp(x)
+        expression = re.sub(
+            r"(?<![\w])e\^\{([^{}]+)\}",
+            r"exp(\1)",
+            expression
+)
+
+        expression = re.sub(
+            r"(?<![\w])e\^([a-zA-Z0-9]+)",
+            r"exp(\1)",
+            expression
+) 
 
         # Conversion des nombres décimaux français
         expression = re.sub(
@@ -3696,7 +3708,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
         # Conversion de la multiplication par e
         expression = re.sub(
-            r"(?<![\w.])(\d+)e\b",
+            r"(?<![\w.])(\d+)e(?=[+\-*/)]|$)",
             r"\1*E",
             expression
         )
