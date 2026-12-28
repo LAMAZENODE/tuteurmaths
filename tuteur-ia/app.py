@@ -6,7 +6,7 @@ from google.genai import types
 import json      
 import re       
 import stripe           
-  
+   
 import io    
 import os   
 import time
@@ -3804,7 +3804,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
         for nom, expression in motif_fonction.findall(exercice):
             try:
-                fonctions[nom.lower()] = convertir_expression(expression)
+                fonctions.setdefault(nom.lower(), convertir_expression(expression))
 
             except Exception:
                 erreurs.append(
