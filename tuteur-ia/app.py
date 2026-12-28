@@ -5,7 +5,7 @@ from google.genai import types
      
 import json      
 import re       
-import stripe          
+import stripe           
   
 import io   
 import os   
@@ -2631,7 +2631,8 @@ def generer_pdf_sujet(texte_sujet):
         ligne_nettoyee = ligne.replace("**", "").strip()
         correspondance = re.match(
             r"^(Nom|Prénom|Classe|Date|Durée|Barème|Chapitre|Niveau)\s*:\s*(.*)$",
-            ligne,
+            ligne_nettoyee,
+     
             re.IGNORECASE
         )
 
