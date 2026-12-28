@@ -5,7 +5,7 @@ from google.genai import types
      
 import json      
 import re       
-import stripe           
+import stripe            
    
 import io    
 import os   
@@ -3667,14 +3667,14 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
     # Recherche des fonctions et de leurs dérivées annoncées
     motif_fonction = re.compile(
-        r"\$([fgh])\(x\)\s*=\s*(.*?)\$",
+        r"\$?([fgh])\(([xt])\)\s*=\s*(.*?)\$?",
         re.IGNORECASE
-)
+    )
 
     motif_derivee = re.compile(
-        r"\$([fgh])['′]\(x\)\s*=\s*(.*?)\$",
+        r"\$?([fgh])['′]\(([xt])\)\s*=\s*(.*?)\$?",
         re.IGNORECASE
-)
+    )
     
     fonctions = {}
     derivees = {}
@@ -3777,11 +3777,13 @@ def verifier_derives_sujet_sympy(texte_sujet):
         )
 
         x = sp.Symbol("x")
+        t = sp.Symbol("t") 
 
         return parse_expr(
             expression,
             local_dict={
                 "x": x,
+                "t": t,
                 "e": sp.E,
                 "E": sp.E,
                 "log": sp.log,
@@ -3797,29 +3799,31 @@ def verifier_derives_sujet_sympy(texte_sujet):
         r"(?im)^\s*(?:\*\*)?exercice\s+\d+",
         texte_sujet
     )
-
     for exercice in exercices:
 
         fonctions = {}
 
-        for nom, expression in motif_fonction.findall(exercice):
+        for nom, variable, expression in motif_fonction.findall(exercice):
             try:
-                fonctions.setdefault(nom.lower(), convertir_expression(expression))
+                fonctions.setdefault(
+                    nom.lower(),
+                    convertir_expression(expression)
+                )
 
             except Exception:
                 erreurs.append(
-                    f"Fonction {nom}(x) impossible à analyser : "
+                    f"Fonction {nom}({variable}) impossible à analyser : "
                     f"{expression.strip()}"
                 )
 
-        for nom, expression in motif_derivee.findall(exercice):
+        for nom, variable, expression in motif_derivee.findall(exercice):
 
             try:
                 derivee_annoncee = convertir_expression(expression)
 
             except Exception:
                 erreurs.append(
-                    f"Dérivée de {nom}(x) impossible à analyser : "
+                    f"Dérivée de {nom}({variable}) impossible à analyser : "
                     f"{expression.strip()}"
                 )
                 continue
@@ -3828,14 +3832,16 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
             if nom not in fonctions:
                 erreurs.append(
-                    f"Impossible de vérifier la dérivée de {nom}(x) : "
+                    f"Impossible de vérifier la dérivée de {nom}({variable}) : "
                     "fonction de départ introuvable dans cet exercice."
                 )
                 continue
 
+            variable_sympy = sp.Symbol(variable)
+
             derivee_reelle = sp.diff(
                 fonctions[nom],
-                sp.Symbol("x")
+                variable_sympy
             )
 
             difference = sp.simplify(
@@ -3849,11 +3855,11 @@ def verifier_derives_sujet_sympy(texte_sujet):
             print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
             print("DIFFÉRENCE FINALE :", difference)
 
-            if difference != 0:
+                if difference != 0:
                 erreurs.append(
-                    f"Dérivée incorrecte pour {nom}(x). "
+                    f"Dérivée incorrecte pour {nom}({variable}). "
                     f"Dérivée annoncée : {derivee_annoncee}."
-                )
+                ) 
 
     return len(erreurs) == 0, erreurs
 
