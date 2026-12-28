@@ -3855,7 +3855,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
             print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
             print("DIFFÉRENCE FINALE :", difference)
 
-               if difference != 0:
+            if difference != 0:
                erreurs.append(
                    f"Dérivée incorrecte pour {nom}({variable}). "
                    f"Dérivée annoncée : {derivee_annoncee}."
