@@ -6,7 +6,7 @@ from google.genai import types
 import json      
 import re        
 import stripe            
-   
+    
 import io    
 import os   
 import time
@@ -3685,20 +3685,21 @@ def verifier_derives_sujet_sympy(texte_sujet):
         expression = expression.strip()
 
         # Conversions mathématiques
-        expression = expression.replace("^", "**")
-        # Conversion de e^x en exp(x)
+        
+        # Conversion de e^{...} en exp(...)
         expression = re.sub(
             r"(?<![\w])e\^\{([^{}]+)\}",
             r"exp(\1)",
             expression
 )
-
+        # Conversion de e^x, e^t et e^nombre
         expression = re.sub(
             r"(?<![\w])e\^([a-zA-Z0-9]+)",
             r"exp(\1)",
             expression
 ) 
-
+        # Conversion des autres puissances
+        expression = expression.replace("^", "**")
         # Conversion des nombres décimaux français
         expression = re.sub(
             r"(?<![\w.])(\d+),(\d+)",
