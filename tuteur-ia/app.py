@@ -2,7 +2,7 @@ import urllib.parse
 import streamlit as st
 from google import genai   
 from google.genai import types        
-     
+ 
 import json         
 import re        
 import stripe            
@@ -3125,9 +3125,10 @@ def generer_pdf_sujet(texte_sujet):
 
           contenu, images_fractions = preparer_fractions_pdf(contenu)
 
-         # Protéger les caractères spéciaux sans supprimer les balises ReportLab
           contenu = escape(contenu)
 
+          contenu = contenu.replace("&lt;super&gt;", "<super>")
+          contenu = contenu.replace("&lt;/super&gt;", "</super>")
           contenu = contenu.replace("&lt;super&gt;", "<super>")
           contenu = contenu.replace("&lt;/super&gt;", "</super>")
 
