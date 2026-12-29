@@ -3141,10 +3141,10 @@ def generer_pdf_sujet(texte_sujet):
                 contenu
             )
 
-            story.append(
-                Paragraph(
-                    contenu,
-                    style_question
+          story.append(
+               Paragraph(
+                   contenu,
+                   style_question
                 )
             )
             continue
