@@ -1,7 +1,7 @@
 import urllib.parse   
 import streamlit as st
 from google import genai   
-from google.genai import types       
+from google.genai import types        
      
 import json         
 import re        
@@ -1683,7 +1683,17 @@ def generer_pdf_sujet(texte_sujet):
             creer_fraction,
             texte
         )
-        return texte, images
+        # -----------------------------------------
+        # CONVERSION DES EXPOSANTS POUR REPORTLAB
+        # -----------------------------------------
+
+        texte = re.sub(
+            r'<super>(.*?)</super>',
+            r'<super>\1</super>',
+            texte
+        )
+
+        return texte, images 
 
   
  
@@ -3111,9 +3121,15 @@ def generer_pdf_sujet(texte_sujet):
             ligne,
             re.IGNORECASE
         ):
-            contenu = convertir_latex_pdf(ligne)
-            contenu, images_fractions = preparer_fractions_pdf(contenu)
-            contenu = escape(contenu)
+          contenu = convertir_latex_pdf(ligne)
+
+contenu, images_fractions = preparer_fractions_pdf(contenu)
+
+# Protéger les caractères spéciaux sans supprimer les balises ReportLab
+contenu = escape(contenu)
+
+contenu = contenu.replace("&lt;super&gt;", "<super>")
+contenu = contenu.replace("&lt;/super&gt;", "</super>")
 
             for identifiant, balise_image in images_fractions.items():
                 contenu = contenu.replace(identifiant, balise_image)
