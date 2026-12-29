@@ -1,7 +1,7 @@
 import urllib.parse   
 import streamlit as st
 from google import genai   
-from google.genai import types      
+from google.genai import types       
      
 import json        
 import re        
@@ -3700,8 +3700,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
     )
     
     fonctions = {}
-    print("FONCTIONS DÉTECTÉES :", motif_fonction.findall(exercice))
-    print("DÉRIVÉES DÉTECTÉES :", motif_derivee.findall(exercice))
+   
     derivees = {}
 
    
@@ -3838,6 +3837,8 @@ def verifier_derives_sujet_sympy(texte_sujet):
         texte_sujet
     )
     for exercice in exercices:
+        print("FONCTIONS DÉTECTÉES :", motif_fonction.findall(exercice))
+        print("DÉRIVÉES DÉTECTÉES :", motif_derivee.findall(exercice))
 
         fonctions = {}
 
