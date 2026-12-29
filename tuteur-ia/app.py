@@ -1,7 +1,7 @@
 import urllib.parse   
 import streamlit as st
 from google import genai   
-from google.genai import types     
+from google.genai import types      
      
 import json      
 import re        
@@ -3818,11 +3818,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
         for nom, variable, expression in motif_fonction.findall(exercice):
             try:
-                fonctions.setdefault(
-                    nom.lower(),
-                    convertir_expression(expression)
-                )
-
+               fonctions[(nom.lower(), variable.lower())] = convertir_expression(expression) 
             except Exception:
                 erreurs.append(
                     f"Fonction {nom}({variable}) impossible à analyser : "
@@ -3843,7 +3839,9 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
             nom = nom.lower()
 
-            if nom not in fonctions:
+            cle = (nom, variable.lower())
+
+            if cle not in fonctions:
                 erreurs.append(
                     f"Impossible de vérifier la dérivée de {nom}({variable}) : "
                     "fonction de départ introuvable dans cet exercice."
@@ -3853,7 +3851,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
             variable_sympy = sp.Symbol(variable)
 
             derivee_reelle = sp.diff(
-                fonctions[nom],
+                fonctions[cle],
                 variable_sympy
             )
 
