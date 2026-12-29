@@ -7,7 +7,7 @@ import json
 import re        
 import stripe            
      
-import io    
+import io     
 import os   
 import time
 import random 
@@ -1541,7 +1541,18 @@ def generer_pdf_sujet(texte_sujet):
         texte = texte.replace("{0{,}5}", "0,5")
         texte = texte.replace("{1{,}5}", "1,5")
 
-        texte = re.sub(r"\\lim\b", "lim", texte)
+        # AFFICHAGE DES LIMITES AVEC INDICE
+        texte = re.sub(
+            r"\\lim_\{([^{}]+)\}",
+            r"lim<sub>\1</sub>",
+            texte
+        )
+
+        texte = re.sub(
+            r"\\lim\b",
+            "lim",
+            texte
+        )
         texte = re.sub(r"\\left|\\right", "", texte)
 
         return texte
