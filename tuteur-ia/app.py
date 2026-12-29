@@ -628,7 +628,7 @@ def generer_pdf(texte_correction, enonce_exercice):
         )
        # Convertir les puissances sans accolades :
        # e^x, e^2x, e^-x, x^2
-       texte = re.sub(
+        texte = re.sub(
            r"\^([+-]?(?:\d+(?:,\d+)?[a-zA-Z]*|[a-zA-Z][a-zA-Z0-9]*))",
            memoriser_exposant, 
            texte
