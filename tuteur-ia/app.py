@@ -3147,7 +3147,7 @@ def generer_pdf_sujet(texte_sujet):
                    style_question
                 )
             )
-            continue
+          continue
 
         # --------------------------------------------
         # LISTES
