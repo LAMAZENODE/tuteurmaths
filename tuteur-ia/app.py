@@ -632,7 +632,7 @@ texte = re.sub(
         # ============================================================
         # ÉTAPE 3 : CORRECTION DES CARACTÈRES PARASITES
         # ============================================================
-        texte = re.sub(r'^-n\s+', '', texte, flags=re.MULTILINE)
+         texte = re.sub(r'^-n\s+', '', texte, flags=re.MULTILINE)
         texte = re.sub(r'(^|\n)\s*n\s+', r'\1', texte)
         texte = re.sub(r'(\w)-n\s+', r'\1 ', texte)
         texte = re.sub(r'(\d)n\b', r'\1', texte)
