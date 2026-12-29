@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai   
 from google.genai import types      
      
-import json      
+import json       
 import re        
 import stripe            
       
@@ -3871,7 +3871,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
                 )
                 continue
 
-            variable_sympy = sp.Symbol(variable)
+            variable_sympy = sp.Symbol(variable.lower())
 
             derivee_reelle = sp.diff(
                 fonctions[cle],
