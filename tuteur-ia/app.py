@@ -6,7 +6,7 @@ from google.genai import types
 import json      
 import re        
 import stripe            
-    
+     
 import io    
 import os   
 import time
@@ -3861,7 +3861,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
                 )
             )
 
-            print("FONCTION DE DÉPART :", fonctions[nom])
+            print("FONCTION DE DÉPART :", fonctions[cle])
             print("DÉRIVÉE CALCULÉE :", derivee_reelle)
             print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
             print("DIFFÉRENCE FINALE :", difference)
