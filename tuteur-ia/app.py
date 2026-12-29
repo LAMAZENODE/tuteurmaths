@@ -6,7 +6,7 @@ from google.genai import types
 import json      
 import re        
 import stripe            
-     
+      
 import io     
 import os   
 import time
@@ -1554,6 +1554,18 @@ def generer_pdf_sujet(texte_sujet):
             texte
         )
         texte = re.sub(r"\\left|\\right", "", texte)
+        # AFFICHAGE DES PUISSANCES EN EXPOSANT
+        texte = re.sub(
+            r"\^\{([^{}]+)\}",
+            r"<super>\1</super>",
+            texte
+        )
+
+        texte = re.sub(
+            r"\^([0-9]+)",
+            r"<super>\1</super>",
+            texte
+        )
 
         return texte
 
