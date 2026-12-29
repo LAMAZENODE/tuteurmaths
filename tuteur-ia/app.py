@@ -593,23 +593,23 @@ def generer_pdf(texte_correction, enonce_exercice):
             texte
         )
 
-# ============================================================
-# PUISSANCES ET EXPOSANTS
-# ============================================================
+    # ============================================================
+    # PUISSANCES ET EXPOSANTS
+    # ============================================================
 
-exposants_pdf = []
+    exposants_pdf = []
 
-def memoriser_exposant(match):
-    contenu = match.group(1).strip()
-    numero = len(exposants_pdf)
-    exposants_pdf.append(contenu)
-    return f"@@EXPOSANT_{numero}@@"
+    def memoriser_exposant(match):
+        contenu = match.group(1).strip()
+        numero = len(exposants_pdf)
+        exposants_pdf.append(contenu)
+        return f"@@EXPOSANT_{numero}@@"
 
-# Récupérer les anciennes balises HTML <super>
-texte = re.sub(
-    r"<super>(.*?)</super>",
-    memoriser_exposant,
-    texte,
+    # Récupérer les anciennes balises HTML <super>
+    texte = re.sub(
+        r"<super>(.*?)</super>",
+        memoriser_exposant,
+       texte,
     flags=re.IGNORECASE | re.DOTALL
 )
 
@@ -625,7 +625,7 @@ texte = re.sub(
 # e^x, e^2x, e^-x, x^2
 texte = re.sub(
     r"\^([+-]?(?:\d+(?:,\d+)?[a-zA-Z]*|[a-zA-Z][a-zA-Z0-9]*))",
-    memoriser_exposant,
+    memoriser_exposant, 
     texte
 )
   
