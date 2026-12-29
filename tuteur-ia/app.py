@@ -3135,7 +3135,7 @@ def generer_pdf_sujet(texte_sujet):
                  contenu = contenu.replace(identifiant, balise_image)
 
          # Conserver le gras Markdown
-           contenu = re.sub(
+          contenu = re.sub(
                 r"\*\*(.+?)\*\*",
                 r"<b>\1</b>",
                 contenu
