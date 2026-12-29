@@ -1,13 +1,13 @@
 import urllib.parse   
 import streamlit as st
 from google import genai   
-from google.genai import types     
-     
-import json      
+from google.genai import types        
+ 
+import json         
 import re        
 import stripe            
-   
-import io    
+      
+import io     
 import os   
 import time
 import random 
@@ -593,9 +593,46 @@ def generer_pdf(texte_correction, enonce_exercice):
             texte
         )
 
-        # Puissances simples
-        texte = texte.replace('^2', '²')
-        texte = texte.replace('^3', '³')
+          # ============================================================
+        # PUISSANCES ET EXPOSANTS
+        # ============================================================
+
+        exposants_pdf = []
+
+        def memoriser_exposant(match):
+            contenu = match.group(1).strip()
+            numero = len(exposants_pdf)
+            exposants_pdf.append(contenu)
+            return f"@@EXPOSANT_{numero}@@"
+
+        # Récupérer les anciennes balises HTML <super>
+        texte = re.sub(
+            r"<super>(.*?)</super>",
+            memoriser_exposant,
+            texte,
+            flags=re.IGNORECASE | re.DOTALL
+        )
+
+        # Convertir les puissances LaTeX avec accolades
+        texte = re.sub(
+            r"\^\{([^{}]+)\}",
+            memoriser_exposant,
+            texte
+        )
+
+        # Convertir les puissances sans accolades
+        texte = re.sub(
+            r"\^([+-]?(?:\d+(?:,\d+)?[a-zA-Z]*|[a-zA-Z][a-zA-Z0-9]*))",
+            memoriser_exposant,
+            texte
+        )
+       # Convertir les puissances sans accolades :
+       # e^x, e^2x, e^-x, x^2
+        texte = re.sub(
+           r"\^([+-]?(?:\d+(?:,\d+)?[a-zA-Z]*|[a-zA-Z][a-zA-Z0-9]*))",
+           memoriser_exposant, 
+           texte
+)
   
         # ============================================================
         # ÉTAPE 3 : CORRECTION DES CARACTÈRES PARASITES
@@ -620,6 +657,18 @@ def generer_pdf(texte_correction, enonce_exercice):
         # ============================================================
         texte = texte.replace('&', '&amp;')
         texte = texte.replace('<', '&lt;').replace('>', '&gt;')
+        # Restaurer les exposants sous forme de balises ReportLab
+        for numero, contenu in enumerate(exposants_pdf):
+
+          contenu = contenu.replace("&", "&amp;")
+          contenu = contenu.replace("<", "&lt;")
+          contenu = contenu.replace(">", "&gt;")
+
+          texte = texte.replace(
+              f"@@EXPOSANT_{numero}@@",
+              f"<super>{contenu}</super>"
+    )
+         
 
         # ============================================================
         # ÉTAPE 6 : MARKDOWN → HTML REPORTLAB
@@ -1541,8 +1590,31 @@ def generer_pdf_sujet(texte_sujet):
         texte = texte.replace("{0{,}5}", "0,5")
         texte = texte.replace("{1{,}5}", "1,5")
 
-        texte = re.sub(r"\\lim\b", "lim", texte)
+        # AFFICHAGE DES LIMITES AVEC INDICE
+        texte = re.sub(
+            r"\\lim_\{([^{}]+)\}",
+            r"lim<sub>\1</sub>",
+            texte
+        )
+
+        texte = re.sub(
+            r"\\lim\b",
+            "lim",
+            texte
+        )
         texte = re.sub(r"\\left|\\right", "", texte)
+        # AFFICHAGE DES PUISSANCES EN EXPOSANT
+        texte = re.sub(
+            r"\^\{([^{}]+)\}",
+            r"<super>\1</super>",
+            texte
+        )
+
+        texte = re.sub(
+            r"\^([0-9]+)",
+            r"<super>\1</super>",
+            texte
+        )
 
         return texte
 
@@ -1611,7 +1683,17 @@ def generer_pdf_sujet(texte_sujet):
             creer_fraction,
             texte
         )
-        return texte, images
+        # -----------------------------------------
+        # CONVERSION DES EXPOSANTS POUR REPORTLAB
+        # -----------------------------------------
+
+        texte = re.sub(
+            r'<super>(.*?)</super>',
+            r'<super>\1</super>',
+            texte
+        )
+
+        return texte, images 
 
   
  
@@ -3039,27 +3121,34 @@ def generer_pdf_sujet(texte_sujet):
             ligne,
             re.IGNORECASE
         ):
-            contenu = convertir_latex_pdf(ligne)
-            contenu, images_fractions = preparer_fractions_pdf(contenu)
-            contenu = escape(contenu)
+          contenu = convertir_latex_pdf(ligne)
 
-            for identifiant, balise_image in images_fractions.items():
-                contenu = contenu.replace(identifiant, balise_image)
+          contenu, images_fractions = preparer_fractions_pdf(contenu)
 
-            # Conserver le gras Markdown
-            contenu = re.sub(
+          contenu = escape(contenu)
+
+          contenu = contenu.replace("&lt;super&gt;", "<super>")
+          contenu = contenu.replace("&lt;/super&gt;", "</super>")
+          contenu = contenu.replace("&lt;super&gt;", "<super>")
+          contenu = contenu.replace("&lt;/super&gt;", "</super>")
+
+          for identifiant, balise_image in images_fractions.items():
+                 contenu = contenu.replace(identifiant, balise_image)
+
+         # Conserver le gras Markdown
+          contenu = re.sub(
                 r"\*\*(.+?)\*\*",
                 r"<b>\1</b>",
                 contenu
             )
 
-            story.append(
-                Paragraph(
-                    contenu,
-                    style_question
+          story.append(
+               Paragraph(
+                   contenu,
+                   style_question
                 )
             )
-            continue
+          continue
 
         # --------------------------------------------
         # LISTES
@@ -3677,6 +3766,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
     )
     
     fonctions = {}
+   
     derivees = {}
 
    
@@ -3685,20 +3775,21 @@ def verifier_derives_sujet_sympy(texte_sujet):
         expression = expression.strip()
 
         # Conversions mathématiques
-        expression = expression.replace("^", "**")
-        # Conversion de e^x en exp(x)
+        
+        # Conversion de e^{...} en exp(...)
         expression = re.sub(
             r"(?<![\w])e\^\{([^{}]+)\}",
             r"exp(\1)",
             expression
 )
-
+        # Conversion de e^x, e^t et e^nombre
         expression = re.sub(
             r"(?<![\w])e\^([a-zA-Z0-9]+)",
             r"exp(\1)",
             expression
 ) 
-
+        # Conversion des autres puissances
+        expression = expression.replace("^", "**")
         # Conversion des nombres décimaux français
         expression = re.sub(
             r"(?<![\w.])(\d+),(\d+)",
@@ -3812,16 +3903,14 @@ def verifier_derives_sujet_sympy(texte_sujet):
         texte_sujet
     )
     for exercice in exercices:
+        print("FONCTIONS DÉTECTÉES :", motif_fonction.findall(exercice))
+        print("DÉRIVÉES DÉTECTÉES :", motif_derivee.findall(exercice))
 
         fonctions = {}
 
         for nom, variable, expression in motif_fonction.findall(exercice):
             try:
-                fonctions.setdefault(
-                    nom.lower(),
-                    convertir_expression(expression)
-                )
-
+               fonctions[(nom.lower(), variable.lower())] = convertir_expression(expression) 
             except Exception:
                 erreurs.append(
                     f"Fonction {nom}({variable}) impossible à analyser : "
@@ -3842,17 +3931,19 @@ def verifier_derives_sujet_sympy(texte_sujet):
 
             nom = nom.lower()
 
-            if nom not in fonctions:
+            cle = (nom, variable.lower())
+
+            if cle not in fonctions:
                 erreurs.append(
                     f"Impossible de vérifier la dérivée de {nom}({variable}) : "
                     "fonction de départ introuvable dans cet exercice."
                 )
                 continue
 
-            variable_sympy = sp.Symbol(variable)
+            variable_sympy = sp.Symbol(variable.lower())
 
             derivee_reelle = sp.diff(
-                fonctions[nom],
+                fonctions[cle],
                 variable_sympy
             )
 
@@ -3862,7 +3953,7 @@ def verifier_derives_sujet_sympy(texte_sujet):
                 )
             )
 
-            print("FONCTION DE DÉPART :", fonctions[nom])
+            print("FONCTION DE DÉPART :", fonctions[cle])
             print("DÉRIVÉE CALCULÉE :", derivee_reelle)
             print("DÉRIVÉE ANNONCÉE :", derivee_annoncee)
             print("DIFFÉRENCE FINALE :", difference)
