@@ -3,7 +3,7 @@ import streamlit as st
 from google import genai   
 from google.genai import types       
      
-import json        
+import json         
 import re        
 import stripe            
       
@@ -593,9 +593,41 @@ def generer_pdf(texte_correction, enonce_exercice):
             texte
         )
 
-        # Puissances simples
-        texte = texte.replace('^2', '²')
-        texte = texte.replace('^3', '³')
+# ============================================================
+# PUISSANCES ET EXPOSANTS
+# ============================================================
+
+exposants_pdf = []
+
+def memoriser_exposant(match):
+    contenu = match.group(1).strip()
+    numero = len(exposants_pdf)
+    exposants_pdf.append(contenu)
+    return f"@@EXPOSANT_{numero}@@"
+
+# Récupérer les anciennes balises HTML <super>
+texte = re.sub(
+    r"<super>(.*?)</super>",
+    memoriser_exposant,
+    texte,
+    flags=re.IGNORECASE | re.DOTALL
+)
+
+# Convertir les puissances LaTeX avec accolades :
+# e^{2x}, e^{-0,5t}, e^{3x-1}
+texte = re.sub(
+    r"\^\{([^{}]+)\}",
+    memoriser_exposant,
+    texte
+)
+
+# Convertir les puissances sans accolades :
+# e^x, e^2x, e^-x, x^2
+texte = re.sub(
+    r"\^([+-]?(?:\d+(?:,\d+)?[a-zA-Z]*|[a-zA-Z][a-zA-Z0-9]*))",
+    memoriser_exposant,
+    texte
+)
   
         # ============================================================
         # ÉTAPE 3 : CORRECTION DES CARACTÈRES PARASITES
@@ -620,6 +652,18 @@ def generer_pdf(texte_correction, enonce_exercice):
         # ============================================================
         texte = texte.replace('&', '&amp;')
         texte = texte.replace('<', '&lt;').replace('>', '&gt;')
+        # Restaurer les exposants sous forme de balises ReportLab
+       for numero, contenu in enumerate(exposants_pdf):
+
+          contenu = contenu.replace("&", "&amp;")
+          contenu = contenu.replace("<", "&lt;")
+          contenu = contenu.replace(">", "&gt;")
+
+          texte = texte.replace(
+              f"@@EXPOSANT_{numero}@@",
+              f"<super>{contenu}</super>"
+    )
+         
 
         # ============================================================
         # ÉTAPE 6 : MARKDOWN → HTML REPORTLAB
