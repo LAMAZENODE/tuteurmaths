@@ -3123,19 +3123,19 @@ def generer_pdf_sujet(texte_sujet):
         ):
           contenu = convertir_latex_pdf(ligne)
 
-contenu, images_fractions = preparer_fractions_pdf(contenu)
+          contenu, images_fractions = preparer_fractions_pdf(contenu)
 
-# Protéger les caractères spéciaux sans supprimer les balises ReportLab
-contenu = escape(contenu)
+         # Protéger les caractères spéciaux sans supprimer les balises ReportLab
+         contenu = escape(contenu)
 
-contenu = contenu.replace("&lt;super&gt;", "<super>")
-contenu = contenu.replace("&lt;/super&gt;", "</super>")
+         contenu = contenu.replace("&lt;super&gt;", "<super>")
+         contenu = contenu.replace("&lt;/super&gt;", "</super>")
 
-            for identifiant, balise_image in images_fractions.items():
+         for identifiant, balise_image in images_fractions.items():
                 contenu = contenu.replace(identifiant, balise_image)
 
-            # Conserver le gras Markdown
-            contenu = re.sub(
+         # Conserver le gras Markdown
+           contenu = re.sub(
                 r"\*\*(.+?)\*\*",
                 r"<b>\1</b>",
                 contenu
