@@ -658,7 +658,7 @@ def generer_pdf(texte_correction, enonce_exercice):
         texte = texte.replace('&', '&amp;')
         texte = texte.replace('<', '&lt;').replace('>', '&gt;')
         # Restaurer les exposants sous forme de balises ReportLab
-       for numero, contenu in enumerate(exposants_pdf):
+        for numero, contenu in enumerate(exposants_pdf):
 
           contenu = contenu.replace("&", "&amp;")
           contenu = contenu.replace("<", "&lt;")
